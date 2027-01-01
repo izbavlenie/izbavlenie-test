@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 600" width="32" height="600" preserveAspectRatio="none">
+  <!-- Обгоревший край страницы для боковых граней хаба (левая сторона; правая зеркалится в CSS). -->
+  <defs>
+    <path id="edge" d="M0 0 L0 24.5 L24.5 0 L28.3 3.3 L27.4 9.4 L27.1 15.8 L26 22.7 L26.8 26.6 L25.8 34.3 L26.6 37.9 L26.5 43.7 L26.3 47.9 L25.3 52.5 L25.5 60.2 L25.2 67 L22.6 72.9 L20.8 79.5 L20.6 84.6 L20.6 91.6 L20.1 98.4 L21.1 104.5 L22 111.7 L21.6 116.4 L23.3 120.2 L23.5 127.7 L20.8 135.6 L19 139.6 L19 143.7 L22.1 149.3 L23.2 157 L24.3 162 L25.5 167.4 L25.1 174.9 L24.3 180.6 L25.1 186.1 L23.2 191.5 L23.2 195.8 L22.4 202.6 L23.3 206.7 L22.9 211.9 L22.9 218.5 L23.9 224.7 L25.4 230.8 L26.3 237.8 L25.6 241.5 L25.7 246.4 L23.1 250 L22.5 255.9 L21.2 263.3 L20.7 270.6 L21.9 276.2 L23.2 280.7 L23.1 285.2 L24.2 290.6 L25.6 296 L25.9 300.4 L27.5 304.1 L27.9 308 L26.2 311.5 L27.8 315 L26.1 320.8 L23.9 328.4 L24 332.8 L21.7 337.4 L22.8 341.8 L24.6 346.6 L25.8 353.4 L24.8 360.4 L23.5 364.4 L25 371.8 L23 375.4 L22.5 383.3 L22.6 386.6 L22.5 389.8 L21.5 395.2 L20.5 401.8 L19 409 L18.6 412.8 L16.8 415.9 L16.3 420.9 L17.3 428.4 L17.3 433 L17.8 438.3 L18.1 442.3 L19.8 445.9 L21.8 452.2 L21.3 455.8 L23.2 463.4 L22.6 469.9 L23.4 477.5 L20.3 485.5 L21.8 493.1 L24.6 499.6 L27.3 505 L27.1 510.8 L26.2 516.1 L25 522.6 L24.3 528 L23 532.5 L22 536.9 L19.5 544.4 L21.6 549.4 L21.9 554 L24.5 560.2 L27.1 564.8 L27.1 572.4 L27.1 577.1 L28.3 582.8 L27.8 589 L27 592.4 L24.2 600 L0 600 Z"/>
+    <clipPath id="clip"><use href="#edge"/></clipPath>
+
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b0504"/>
+      <stop offset=".08" stop-color="#200f08"/>
+      <stop offset=".20" stop-color="#452716"/>
+      <stop offset=".34" stop-color="#6e4424"/>
+      <stop offset=".48" stop-color="#8d5c34"/>
+      <stop offset=".62" stop-color="#9c683a"/>
+      <stop offset=".74" stop-color="#7d512c"/>
+      <stop offset=".86" stop-color="#442413"/>
+      <stop offset="1" stop-color="#1b0c07"/>
+    </linearGradient>
+
+    <linearGradient id="ember" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a1c" stop-opacity=".35"/>
+      <stop offset=".05" stop-color="#ffb347" stop-opacity=".8"/>
+      <stop offset=".09" stop-color="#ffe08a" stop-opacity=".95"/>
+      <stop offset=".13" stop-color="#ff6b16" stop-opacity=".65"/>
+      <stop offset=".17" stop-color="#9c300b" stop-opacity=".35"/>
+      <stop offset=".21" stop-color="#ff7e20" stop-opacity=".75"/>
+      <stop offset=".25" stop-color="#b63d0f" stop-opacity=".4"/>
+      <stop offset=".30" stop-color="#ffca63" stop-opacity=".95"/>
+      <stop offset=".34" stop-color="#ff5d12" stop-opacity=".6"/>
+      <stop offset=".39" stop-color="#7c2409" stop-opacity=".3"/>
+      <stop offset=".44" stop-color="#ff8b28" stop-opacity=".8"/>
+      <stop offset=".49" stop-color="#ffe291" stop-opacity=".95"/>
+      <stop offset=".53" stop-color="#ff6215" stop-opacity=".65"/>
+      <stop offset=".58" stop-color="#8a290b" stop-opacity=".3"/>
+      <stop offset=".63" stop-color="#ff7c1e" stop-opacity=".8"/>
+      <stop offset=".69" stop-color="#ffd370" stop-opacity=".9"/>
+      <stop offset=".74" stop-color="#ff5d12" stop-opacity=".55"/>
+      <stop offset=".79" stop-color="#812409" stop-opacity=".28"/>
+      <stop offset=".84" stop-color="#ff8726" stop-opacity=".82"/>
+      <stop offset=".90" stop-color="#ffd67a" stop-opacity=".95"/>
+      <stop offset=".94" stop-color="#b23c10" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ff6a18" stop-opacity=".45"/>
+    </linearGradient>
+
+    <radialGradient id="coal" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset=".25" stop-color="#ffb23e"/>
+      <stop offset=".55" stop-color="#ff5a10" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ff3c00" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="soft" x="-60%" y="-10%" width="220%" height="120%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+    <filter id="softSmall" x="-80%" y="-40%" width="260%" height="180%">
+      <feGaussianBlur stdDeviation=".8"/>
+    </filter>
+  </defs>
+
+  <!-- Основа страницы -->
+  <use href="#edge" fill="url(#paper)"/>
+
+  <g clip-path="url(#clip)">
+    <!-- Пятна старого пергамента и копоти -->
+    <ellipse cx="9" cy="42" rx="8" ry="24" fill="#120906" opacity=".34" transform="rotate(10 9 42)"/>
+    <ellipse cx="13" cy="89" rx="9" ry="26" fill="#c18f55" opacity=".15" transform="rotate(-7 13 89)"/>
+    <ellipse cx="8" cy="151" rx="7" ry="31" fill="#1b0d07" opacity=".27"/>
+    <ellipse cx="13" cy="206" rx="8" ry="23" fill="#c79559" opacity=".14" transform="rotate(6 13 206)"/>
+    <ellipse cx="9" cy="261" rx="8" ry="30" fill="#160b06" opacity=".3"/>
+    <ellipse cx="14" cy="316" rx="8" ry="25" fill="#c39156" opacity=".14" transform="rotate(-5 14 316)"/>
+    <ellipse cx="8" cy="366" rx="8" ry="29" fill="#130906" opacity=".3"/>
+    <ellipse cx="12" cy="421" rx="7" ry="24" fill="#cf9a5c" opacity=".18" transform="rotate(8 12 421)"/>
+    <ellipse cx="10" cy="471" rx="8" ry="28" fill="#180b06" opacity=".3"/>
+    <ellipse cx="13" cy="521" rx="8" ry="22" fill="#c49257" opacity=".14" transform="rotate(-4 13 521)"/>
+    <ellipse cx="8" cy="571" rx="7" ry="27" fill="#120805" opacity=".34"/>
+
+    <!-- Волокна и складки бумаги -->
+    <g fill="none" stroke="#1a0d08" stroke-linecap="round" opacity=".42">
+      <path d="M4 18 C9 25 5 33 10 42" stroke-width=".7"/>
+      <path d="M12 112 C8 121 12 128 7 139" stroke-width=".6"/>
+      <path d="M5 191 C10 199 6 208 11 217" stroke-width=".7"/>
+      <path d="M13 277 C9 287 12 296 8 305" stroke-width=".6"/>
+      <path d="M5 351 C10 360 7 370 12 379" stroke-width=".7"/>
+      <path d="M12 451 C8 460 12 470 7 480" stroke-width=".6"/>
+      <path d="M5 531 C10 540 7 550 12 559" stroke-width=".7"/>
+    </g>
+    <g fill="none" stroke="#d3a268" stroke-linecap="round" opacity=".22">
+      <path d="M11 58 C14 68 11 76 15 86" stroke-width=".55"/>
+      <path d="M14 171 C11 181 15 188 12 198" stroke-width=".5"/>
+      <path d="M12 333 C15 343 12 351 14 361" stroke-width=".55"/>
+      <path d="M15 495 C12 505 15 512 12 522" stroke-width=".5"/>
+    </g>
+
+    <!-- Обугленная кромка повторяет рваный силуэт -->
+    <use href="#edge" fill="none" stroke="#080403" stroke-width="12" stroke-linejoin="round"/>
+    <use href="#edge" fill="none" stroke="#2c1209" stroke-width="7" stroke-linejoin="round" opacity=".9"/>
+    <use href="#edge" fill="none" stroke="#050201" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Тлеющие угли в толще пергамента -->
+    <g filter="url(#softSmall)" opacity=".85">
+      <ellipse cx="19.8" cy="80" rx="4.6" ry="7.5" fill="url(#coal)"/>
+      <ellipse cx="18.2" cy="141" rx="3.4" ry="5.2" fill="url(#coal)"/>
+      <ellipse cx="20.3" cy="242" rx="4" ry="6" fill="url(#coal)"/>
+      <ellipse cx="19.1" cy="337" rx="3.2" ry="5" fill="url(#coal)"/>
+      <ellipse cx="16.4" cy="421" rx="5.6" ry="8.2" fill="url(#coal)"/>
+      <ellipse cx="20.5" cy="487" rx="3.5" ry="5.4" fill="url(#coal)"/>
+      <ellipse cx="18.2" cy="545" rx="4.2" ry="6.2" fill="url(#coal)"/>
+      <ellipse cx="21.5" cy="585" rx="3.1" ry="5" fill="url(#coal)"/>
+    </g>
+
+    <!-- Раскалённая линия по внутреннему краю обугливания -->
+    <path d="M19.9 0 L23.7 3.3 L22.8 9.4 L22.5 15.8 L21.4 22.7 L22.2 26.6 L21.2 34.3 L22 37.9 L21.9 43.7 L21.7 47.9 L20.7 52.5 L20.9 60.2 L20.6 67 L18 72.9 L16.2 79.5 L16 84.6 L16 91.6 L15.5 98.4 L16.5 104.5 L17.4 111.7 L17 116.4 L18.7 120.2 L18.9 127.7 L16.2 135.6 L14.4 139.6 L14.4 143.7 L17.5 149.3 L18.6 157 L19.7 162 L20.9 167.4 L20.5 174.9 L19.7 180.6 L20.5 186.1 L18.6 191.5 L18.6 195.8 L17.8 202.6 L18.7 206.7 L18.3 211.9 L18.3 218.5 L19.3 224.7 L20.8 230.8 L21.7 237.8 L21 241.5 L21.1 246.4 L18.5 250 L17.9 255.9 L16.6 263.3 L16.1 270.6 L17.3 276.2 L18.6 280.7 L18.5 285.2 L19.6 290.6 L21 296 L21.3 300.4 L22.9 304.1 L23.3 308 L21.6 311.5 L23.2 315 L21.5 320.8 L19.3 328.4 L19.4 332.8 L17.1 337.4 L18.2 341.8 L20 346.6 L21.2 353.4 L20.2 360.4 L18.9 364.4 L20.4 371.8 L18.4 375.4 L17.9 383.3 L18 386.6 L17.9 389.8 L16.9 395.2 L15.9 401.8 L14.4 409 L14 412.8 L12.2 415.9 L11.7 420.9 L12.7 428.4 L12.7 433 L13.2 438.3 L13.5 442.3 L15.2 445.9 L17.2 452.2 L16.7 455.8 L18.6 463.4 L18 469.9 L18.8 477.5 L15.7 485.5 L17.2 493.1 L20 499.6 L22.7 505 L22.5 510.8 L21.6 516.1 L20.4 522.6 L19.7 528 L18.4 532.5 L17.4 536.9 L14.9 544.4 L17 549.4 L17.3 554 L19.9 560.2 L22.5 564.8 L22.5 572.4 L22.5 577.1 L23.7 582.8 L23.2 589 L22.4 592.4 L19.6 600"
+          fill="none" stroke="url(#ember)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft)" opacity=".9"/>
+    <path d="M19.9 0 L23.7 3.3 L22.8 9.4 L22.5 15.8 L21.4 22.7 L22.2 26.6 L21.2 34.3 L22 37.9 L21.9 43.7 L21.7 47.9 L20.7 52.5 L20.9 60.2 L20.6 67 L18 72.9 L16.2 79.5 L16 84.6 L16 91.6 L15.5 98.4 L16.5 104.5 L17.4 111.7 L17 116.4 L18.7 120.2 L18.9 127.7 L16.2 135.6 L14.4 139.6 L14.4 143.7 L17.5 149.3 L18.6 157 L19.7 162 L20.9 167.4 L20.5 174.9 L19.7 180.6 L20.5 186.1 L18.6 191.5 L18.6 195.8 L17.8 202.6 L18.7 206.7 L18.3 211.9 L18.3 218.5 L19.3 224.7 L20.8 230.8 L21.7 237.8 L21 241.5 L21.1 246.4 L18.5 250 L17.9 255.9 L16.6 263.3 L16.1 270.6 L17.3 276.2 L18.6 280.7 L18.5 285.2 L19.6 290.6 L21 296 L21.3 300.4 L22.9 304.1 L23.3 308 L21.6 311.5 L23.2 315 L21.5 320.8 L19.3 328.4 L19.4 332.8 L17.1 337.4 L18.2 341.8 L20 346.6 L21.2 353.4 L20.2 360.4 L18.9 364.4 L20.4 371.8 L18.4 375.4 L17.9 383.3 L18 386.6 L17.9 389.8 L16.9 395.2 L15.9 401.8 L14.4 409 L14 412.8 L12.2 415.9 L11.7 420.9 L12.7 428.4 L12.7 433 L13.2 438.3 L13.5 442.3 L15.2 445.9 L17.2 452.2 L16.7 455.8 L18.6 463.4 L18 469.9 L18.8 477.5 L15.7 485.5 L17.2 493.1 L20 499.6 L22.7 505 L22.5 510.8 L21.6 516.1 L20.4 522.6 L19.7 528 L18.4 532.5 L17.4 536.9 L14.9 544.4 L17 549.4 L17.3 554 L19.9 560.2 L22.5 564.8 L22.5 572.4 L22.5 577.1 L23.7 582.8 L23.2 589 L22.4 592.4 L19.6 600"
+          fill="none" stroke="url(#ember)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19.9 0 L23.7 3.3 L22.8 9.4 L22.5 15.8 L21.4 22.7 L22.2 26.6 L21.2 34.3 L22 37.9 L21.9 43.7 L21.7 47.9 L20.7 52.5 L20.9 60.2 L20.6 67 L18 72.9 L16.2 79.5 L16 84.6 L16 91.6 L15.5 98.4 L16.5 104.5 L17.4 111.7 L17 116.4 L18.7 120.2 L18.9 127.7 L16.2 135.6 L14.4 139.6 L14.4 143.7 L17.5 149.3 L18.6 157 L19.7 162 L20.9 167.4 L20.5 174.9 L19.7 180.6 L20.5 186.1 L18.6 191.5 L18.6 195.8 L17.8 202.6 L18.7 206.7 L18.3 211.9 L18.3 218.5 L19.3 224.7 L20.8 230.8 L21.7 237.8 L21 241.5 L21.1 246.4 L18.5 250 L17.9 255.9 L16.6 263.3 L16.1 270.6 L17.3 276.2 L18.6 280.7 L18.5 285.2 L19.6 290.6 L21 296 L21.3 300.4 L22.9 304.1 L23.3 308 L21.6 311.5 L23.2 315 L21.5 320.8 L19.3 328.4 L19.4 332.8 L17.1 337.4 L18.2 341.8 L20 346.6 L21.2 353.4 L20.2 360.4 L18.9 364.4 L20.4 371.8 L18.4 375.4 L17.9 383.3 L18 386.6 L17.9 389.8 L16.9 395.2 L15.9 401.8 L14.4 409 L14 412.8 L12.2 415.9 L11.7 420.9 L12.7 428.4 L12.7 433 L13.2 438.3 L13.5 442.3 L15.2 445.9 L17.2 452.2 L16.7 455.8 L18.6 463.4 L18 469.9 L18.8 477.5 L15.7 485.5 L17.2 493.1 L20 499.6 L22.7 505 L22.5 510.8 L21.6 516.1 L20.4 522.6 L19.7 528 L18.4 532.5 L17.4 536.9 L14.9 544.4 L17 549.4 L17.3 554 L19.9 560.2 L22.5 564.8 L22.5 572.4 L22.5 577.1 L23.7 582.8 L23.2 589 L22.4 592.4 L19.6 600"
+          fill="none" stroke="#ffe8ae" stroke-width=".65" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>
+  </g>
+
+  <!-- Отлетевшие уголёчки и чешуйки пепла у самого края -->
+  <g>
+    <path d="M29.4 152.5 L31.2 154.1 L30.6 157.8 L28.6 156.4 L28.9 154.1 Z" fill="#140906" stroke="#ff8a2a" stroke-width=".55" stroke-opacity=".55"/>
+    <path d="M28.8 333.5 L31.5 335.6 L30.9 339.2 L29.6 338.2 L28.4 335.8 Z" fill="#120806" stroke="#ff7c22" stroke-width=".55" stroke-opacity=".5"/>
+    <path d="M29.3 512 L31.6 514.2 L31 517.4 L29 516.3 L28.6 514 Z" fill="#140906" stroke="#ff8a2a" stroke-width=".55" stroke-opacity=".5"/>
+    <circle cx="28.2" cy="87" r=".9" fill="#ffb347" opacity=".7"/>
+    <circle cx="30.2" cy="443" r=".75" fill="#ffd070" opacity=".75"/>
+    <circle cx="28.6" cy="574" r=".85" fill="#ff9636" opacity=".65"/>
+  </g>
+</svg>

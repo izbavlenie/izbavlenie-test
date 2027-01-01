@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="menu.title">История Избавления</title>
+    <meta name="description" content="Тёмная текстовая RPG: маг Румис пережил Великий побег — потерял силу и обрёл долг. Три главы: деревня, Мидлок, Ирисмунд. Выборы влияют на финал.">
+    <meta name="theme-color" content="#08080a">
+    <!-- Анти-FOUC: при английском языке прячем разметку, пока словарь не применится.
+         Класс снимает en.js; таймер страхует от пустого экрана при сбое загрузки. -->
+    <script>
+        (function () {
+            try {
+                if ((localStorage.getItem('izbavlenieLang') || 'ru') !== 'en') return;
+                document.documentElement.classList.add('i18n-pending');
+                setTimeout(function () { document.documentElement.classList.remove('i18n-pending'); }, 2500);
+            } catch (e) {}
+        })();
+    </script>
+    <style>html.i18n-pending body { visibility: hidden; }</style>
+    <!-- og-разметка (прод-чистка 15.11): og:image оставить ОТНОСИТЕЛЬНЫМ нельзя для
+         скрейперов — при выборе домена заменить на абсолютный URL обложки. -->
+    <meta property="og:title" content="История Избавления">
+    <meta property="og:description" content="Тёмная текстовая RPG: маг Румис пережил Великий побег — потерял силу и обрёл долг. Три главы: деревня, Мидлок, Ирисмунд. Выборы влияют на финал.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="img/bg_main_menu.jpg">
+    <link rel="icon" type="image/jpeg" href="icons/rumis.jpg">
+
+    <!-- Шрифты локально (офлайн-APK/CDN-независимость): fonts/fonts.css + fonts/woff2/ -->
+    <link href="fonts/fonts.css?v=1.0.0" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/style.css?v=1.0.12">
+    <link rel="stylesheet" href="css/main_menu.css?v=1.0.9">
+
+    <link rel="stylesheet" href="css/theme-overrides.css?v=1.0.93">
+    <link rel="stylesheet" href="css/mobile.css?v=1.0.14">
+</head>
+<body>
+
+    <!-- Уведомление Атласа -->
+    <div id="atlas-toast" aria-hidden="true" style="position: fixed; top: 20px; right: -350px; width: 280px; background: linear-gradient(90deg, #1a1005, #0a0500); border-left: 4px solid #d4af37; padding: 15px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.8); transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 9999; display: flex; align-items: center; gap: 15px; pointer-events: none; visibility: hidden;">
+        <div style="width: 44px; height: 44px; flex-shrink: 0; filter: drop-shadow(0 0 5px rgba(212, 175, 55, 0.5));"><img src="icons/card_scroll.png" alt="" style="width: 100%; height: 100%; object-fit: contain; display: block;"></div>
+        <div style="text-align: left;">
+            <div style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.75rem; color: #88a3d6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px;">Атлас обновлён</div>
+            <div id="atlas-toast-title" style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-weight: bold; color: #d4af37; font-size: 1.1rem; line-height: 1.2;"></div>
+        </div>
+    </div>
+
+    <!-- Уведомление Журнала заданий -->
+    <div id="quest-toast" aria-hidden="true" style="position: fixed; top: 20px; right: -350px; width: 280px; background: linear-gradient(90deg, #0a1405, #020a00); border-left: 4px solid #7fa650; padding: 15px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.8); transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 9999; display: flex; align-items: center; gap: 15px; pointer-events: none; visibility: hidden;">
+        <div style="width: 44px; height: 44px; flex-shrink: 0; filter: drop-shadow(0 0 5px rgba(127, 166, 80, 0.5));"><img src="icons/quests.png" alt="" style="width: 100%; height: 100%; object-fit: contain; display: block;"></div>
+        <div style="text-align: left;">
+            <div style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.75rem; color: #88a3d6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px;">Журнал заданий</div>
+            <div id="quest-toast-title" style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-weight: bold; color: #7fa650; font-size: 1.1rem; line-height: 1.2;"></div>
+        </div>
+    </div>
+
+    <img id="global-bg" src="img/bg_forest.jpg" style="position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 0; filter: brightness(0.4); pointer-events: none; opacity: 0; visibility: hidden;">
+
+    <div id="fire-overlay"></div>
+
+    <div id="main-menu-screen" class="main-menu-overlay" style="background: #08080a url('img/bg_main_menu.jpg') center/cover no-repeat;">
+        <div class="menu-vignette"></div>
+        <canvas id="menu-particles-canvas" class="menu-canvas"></canvas>
+        <div class="menu-sword-glow" aria-hidden="true"></div>
+
+        <div class="menu-container">
+            <h1 class="game-title" data-i18n="menu.title">История Избавления</h1>
+            <p class="game-subtitle" data-i18n="menu.subtitle">Хроники Ордена Галмонда</p>
+
+            <div class="menu-actions">
+                <button id="btn-continue" class="start-btn glint-btn menu-btn menu-btn--primary" onclick="MainMenu.continueGame()">
+                    <span class="btn-label" data-i18n="menu.continue">Продолжить</span>
+                    <span id="save-summary" class="btn-meta">Поиск хроник...</span>
+                </button>
+
+                <button id="btn-new-game" class="start-btn glint-btn menu-btn menu-btn--secondary" onclick="MainMenu.startNewGame()">
+                    <span class="btn-label" data-i18n="menu.newGame">Новая игра</span>
+                </button>
+
+                <button id="btn-settings" class="start-btn glint-btn menu-btn menu-btn--secondary" onclick="MainMenu.openSettings()">
+                    <span class="btn-label" data-i18n="menu.settings">Настройки</span>
+                </button>
+
+                <button id="btn-load-game" class="start-btn glint-btn menu-btn menu-btn--secondary" onclick="MainMenu.openSavesMenu('load')">
+                    <span class="btn-label" data-i18n="menu.loadGame">Загрузить игру</span>
+                    <span class="btn-meta" data-i18n="menu.loadGameMeta">Сейвы профиля</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="menu-quick-controls">
+            <button id="menu-sound-toggle" class="menu-quick-btn" type="button" title="Выключить музыку" aria-label="Выключить музыку" data-i18n-title="menu.soundOff" data-i18n-aria="menu.soundOff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            <button id="menu-fullscreen-toggle" class="menu-quick-btn" type="button" title="Полноэкранный режим" aria-label="Полноэкранный режим" data-i18n-title="menu.fullscreen" data-i18n-aria="menu.fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="menu-version">Версия 1.0.0</div>
+
+        <div id="menu-settings-modal" class="gothic-modal-overlay" style="display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100;">
+            <div class="gothic-modal-frame" style="width: 90%; max-width: 360px; background: #141318; border: 1px solid #4a3f35; padding: 24px; border-radius: 4px; text-align: center;">
+                <h2 style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #ffd276; margin-top: 0; font-size: 1.25rem;" data-i18n="menu.soundSettings">Настройки</h2>
+                <div style="height: 1px; background: linear-gradient(90deg, transparent, #4a3f35, transparent); margin-bottom: 20px;"></div>
+
+                <div style="margin-bottom: 20px; text-align: left;">
+                    <label style="display: block; font-size: 0.85rem; color: #b0a595; margin-bottom: 8px; font-family: 'Kelly Slab', 'Cormorant Unicase', serif;" data-i18n="menu.bgm">Громкость музыки (BGM)</label>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <input type="range" id="slider-music" min="0" max="100" value="60" oninput="MainMenu.updateMusicVolume(this.value)">
+                        <span id="label-music-val" style="width: 45px; text-align: right; font-size: 0.85rem; color: #e0d7c7;">60%</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px; text-align: left;">
+                    <label style="display: block; font-size: 0.85rem; color: #b0a595; margin-bottom: 8px; font-family: 'Kelly Slab', 'Cormorant Unicase', serif;" data-i18n="menu.sfx">Эффекты боя и магии (SFX)</label>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <input type="range" id="slider-sfx" min="0" max="100" value="80" oninput="MainMenu.updateSfxVolume(this.value)">
+                        <span id="label-sfx-val" style="width: 45px; text-align: right; font-size: 0.85rem; color: #e0d7c7;">80%</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px; text-align: left;">
+                    <label style="display: block; font-size: 0.85rem; color: #b0a595; margin-bottom: 8px; font-family: 'Kelly Slab', 'Cormorant Unicase', serif;" data-i18n="menu.language">Язык</label>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="back-btn" style="flex: 1; margin: 0; min-height: 40px;" onclick="GameLang.setLang('ru')">Русский</button>
+                        <button class="back-btn" style="flex: 1; margin: 0; min-height: 40px;" onclick="GameLang.setLang('en')">English</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px; text-align: left;">
+                    <label style="display: block; font-size: 0.85rem; color: #b0a595; margin-bottom: 8px; font-family: 'Kelly Slab', 'Cormorant Unicase', serif;">Профиль игрока</label>
+                    <div id="net-status" style="font-size: 0.85rem; color: #b0a595; margin-bottom: 10px;">Не подключён</div>
+
+                    <div id="net-anon-box">
+                        <input id="net-email" type="email" placeholder="Email" autocomplete="email" style="width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 8px 10px; background: #0e0d10; border: 1px solid #4a3f35; color: #e0d7c7; border-radius: 3px;">
+                        <input id="net-password" type="password" placeholder="Пароль" autocomplete="current-password" style="width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 8px 10px; background: #0e0d10; border: 1px solid #4a3f35; color: #e0d7c7; border-radius: 3px;">
+                        <div style="display: flex; gap: 8px;">
+                            <button class="back-btn" style="flex: 1; margin: 0; min-height: 36px;" onclick="Net.signIn()">Войти</button>
+                            <button class="back-btn" style="flex: 1; margin: 0; min-height: 36px;" onclick="Net.signUp()">Регистрация</button>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <button class="back-btn" style="flex: 1; margin: 0; min-height: 36px;" onclick="Net.oauth('google')">Google</button>
+                            <button class="back-btn" style="flex: 1; margin: 0; min-height: 36px;" onclick="Net.oauth('github')">GitHub</button>
+                        </div>
+                    </div>
+
+                    <div id="net-user-box" style="display: none;">
+                        <div id="net-user-label" style="margin-bottom: 8px; color: #e0d7c7;"></div>
+                        <div style="display: flex; gap: 8px;">
+                            <input id="net-nickname" maxlength="24" placeholder="Ник" style="flex: 1; min-width: 0; padding: 8px 10px; background: #0e0d10; border: 1px solid #4a3f35; color: #e0d7c7; border-radius: 3px;">
+                            <button class="back-btn" style="margin: 0; min-height: 36px;" onclick="Net.saveNickname()">Сохранить</button>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <button class="back-btn" style="flex: 1; margin: 0; min-height: 36px;" onclick="Net.claimGifts()">Забрать подарки</button>
+                            <button class="back-btn" style="flex: 1; margin: 0; min-height: 36px;" onclick="Net.signOut()">Выйти</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <button class="start-btn glint-btn" style="width: 100%; font-size: 1rem; padding: 10px;" onclick="MainMenu.closeSettings()" data-i18n="menu.accept">Готово</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gothic-confirm-modal" class="gothic-modal-overlay" style="display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.88); justify-content: center; align-items: center; z-index: 500;">
+            <div class="gothic-modal-frame" style="width: 90%; max-width: 360px; background: linear-gradient(180deg, #1a1420 0%, #0d0a12 100%); border: 1px solid #8b0000; border-top: 1px solid #d4af37; padding: 24px; border-radius: 4px; text-align: center; box-shadow: 0 0 40px rgba(139, 0, 0, 0.35), 0 0 80px rgba(0,0,0,0.8);">
+                <h2 id="gothic-confirm-title" style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #ffd276; margin-top: 0; font-size: 1.25rem; letter-spacing: 0.5px;" data-i18n="confirm.title">Подтвердите действие</h2>
+                <div style="height: 1px; background: linear-gradient(90deg, transparent, #4a3f35, transparent); margin-bottom: 18px;"></div>
+
+                <div id="gothic-confirm-message" style="color: #e0d7c7; font-family: 'EB Garamond', serif; font-size: 1rem; line-height: 1.55; margin-bottom: 24px; text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center;" data-i18n="confirm.message">
+                    Вы уверены?
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <button id="gothic-confirm-cancel" class="back-btn" style="flex: 1; max-width: 160px; margin: 0; font-size: 1rem; min-height: 44px;" data-i18n="common.cancel">Отмена</button>
+                    <button id="gothic-confirm-yes" class="start-btn glint-btn" style="flex: 1; max-width: 160px; padding: 10px; font-size: 1rem; min-height: 44px; background: linear-gradient(180deg, #4a1010, #200606 55%, #330909); border: 1px solid #8a3030;" data-i18n="common.confirm">Подтвердить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="audio-system" style="display:none;">
+        <audio preload="none" id="bgm-menu-1" loop><source src="music/menu_chapter1.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-village" loop><source src="music/village.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-normal" loop><source src="music/battle_normal.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-undead" loop><source src="music/battle_undead.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-necro" loop><source src="music/battle_necromancer.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-menu-midlock" loop><source src="music/menu_midlock.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-midlock-center" loop><source src="music/midlock_center.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-alicia" loop><source src="music/alicia.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-gerard" loop><source src="music/gerard.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-bloodsucker" loop><source src="music/bloodsucker.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-spirit-past" loop><source src="music/spirit_past.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-mad-cultist" loop><source src="music/mad_cultist.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-prologue" loop><source src="music/prologue.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-dragon" loop><source src="music/battle_dragon.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-village-burning" loop><source src="music/village_burning.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-youth" loop><source src="music/battle_youth.mp3" type="audio/mpeg"></audio>
+        <!-- === МУЗЫКА ИРИСМУНДА (канон 04.10): названия треков — в памяти/гайде. Файлы дропает пользователь; до дропа трек молчит. === -->
+        <audio preload="none" id="bgm-irismond-rich" loop><source src="music/irismond_rich.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-lower" loop><source src="music/irismond_lower.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-outskirts" loop><source src="music/irismond_outskirts.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-night" loop><source src="music/irismond_night.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-manor" loop><source src="music/irismond_manor.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-sect" loop><source src="music/irismond_sect.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-alchemy" loop><source src="music/irismond_alchemy.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-ball" loop><source src="music/irismond_ball.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-irismond-castle" loop><source src="music/irismond_castle.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-inq" loop><source src="music/battle_inquisition.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-beast" loop><source src="music/battle_beast.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-glouk" loop><source src="music/battle_glouk.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-guardian" loop><source src="music/battle_guardian.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-spencer" loop><source src="music/battle_spencer.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-sparring" loop><source src="music/battle_sparring.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-baron" loop><source src="music/battle_baron.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-noble" loop><source src="music/battle_noble.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-galdik" loop><source src="music/battle_galdik.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-galdik-madness" loop><source src="music/battle_galdik_madness.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-marmas" loop><source src="music/battle_marmas.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-battle-memory" loop><source src="music/battle_memory.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-scene-baron" loop><source src="music/scene_baron.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-scene-lucian" loop><source src="music/scene_lucian.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-scene-lorian" loop><source src="music/scene_lorian.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-scene-blacksuit" loop><source src="music/scene_blacksuit.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-scene-alicia-elena" loop><source src="music/scene_alicia_elena.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-scene-wall-jump" loop><source src="music/scene_wall_jump.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-cut-pair-death" loop><source src="music/cut_pair_death.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-cut-hand" loop><source src="music/cut_hand.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-cut-no-hand" loop><source src="music/cut_no_hand.mp3" type="audio/mpeg"></audio>
+        <audio preload="none" id="bgm-cut-inquisitors" loop><source src="music/cut_inquisitors.mp3" type="audio/mpeg"></audio>
+    </div>
+
+    <div id="story-container">
+        <button id="skip-btn" onclick="skipPrologue(event)">Пропустить</button>
+        <div id="story-book">
+            <img id="book-open-layer" src="img/book_open.png" alt="">
+            <img id="book-intro" src="img/book_closed.png" alt="">
+            <div id="left-panel"><img id="story-image" src="" alt="Сцена пролога"><img id="story-image-next" alt=""><div id="page-crease"></div></div>
+            <div id="right-panel"><p id="story-text"></p></div>
+            <div id="flip-leaf">
+                <div class="leaf-face leaf-front"><p id="leaf-text"></p><div id="continue-hint">Нажмите на экран, чтобы продолжить</div></div>
+                <div class="leaf-face leaf-back"><img id="leaf-image-back" alt=""><p id="leaf-text-back"></p></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h2 id="final-text" class="glowing-text">Здесь и началась ваша история</h2>
+    </div>
+
+    <div id="name-screen">
+        <h2>Как ваше имя, Избавитель?</h2>
+        <input type="text" id="player-name-input" placeholder="Ваше новое имя" maxlength="15" autocomplete="off">
+        <button class="start-btn glint-btn" style="padding: 10px 30px; font-size: 1.2rem; margin-top: 20px;" onclick="submitNameAndStop()">Продолжить</button>
+    </div>
+
+    <div id="class-screen">
+        <div class="class-screen-inner">
+            <div class="class-screen-left">
+                <h2 id="class-screen-title" data-i18n="class.title">Выберите свой путь</h2>
+                <div class="class-container">
+                    <div class="class-card" data-class="healer" onclick="selectClass(this, 'Целитель')">
+                        <h3 data-i18n="class.healer.name">Целитель</h3><p data-i18n="class.healer.desc">Мастер восстановления. Почти неубиваем благодаря мощной регенерации, но слаб в атаке.</p>
+                    </div>
+                    <div class="class-card" data-class="annihilator" onclick="selectClass(this, 'Аннигилятор')">
+                        <h3 data-i18n="class.annihilator.name">Аннигилятор</h3><p data-i18n="class.annihilator.desc">Мастер разрушения. Уничтожает всё на пути, но почти не регенерирует.</p>
+                    </div>
+                    <div class="class-card" data-class="tempter" onclick="selectClass(this, 'Искуситель')">
+                        <h3 data-i18n="class.tempter.name">Искуситель</h3><p data-i18n="class.tempter.desc">Мастер контроля. Ослепляет, уклоняется, но слаб в открытом бою.</p>
+                    </div>
+                    <div class="class-card" data-class="guardian" onclick="selectClass(this, 'Защитник')">
+                        <h3 data-i18n="class.guardian.name">Защитник</h3><p data-i18n="class.guardian.desc">Создаёт мощные барьеры, но уязвим при их пробитии.</p>
+                    </div>
+                    <div class="class-card" data-class="druid" onclick="selectClass(this, 'Друид')">
+                        <h3 data-i18n="class.druid.name">Друид</h3><p data-i18n="class.druid.desc">Сражается вместе с духами-спутниками, которые принимают урон на себя.</p>
+                    </div>
+                </div>
+                <button class="start-btn glint-btn" id="confirm-class-btn" onclick="finishSetupHook()" style="opacity: 0.5; pointer-events: none;" data-i18n="class.confirm">Подтвердить</button>
+            </div>
+            <div class="class-preview" id="class-preview">
+                <div class="class-preview-fallback"><span class="class-preview-rune">✦</span><span class="class-preview-hint">Изображение класса</span></div>
+                <div class="class-art class-art-healer"></div>
+                <div class="class-art class-art-annihilator"></div>
+                <div class="class-art class-art-tempter"></div>
+                <div class="class-art class-art-guardian"></div>
+                <div class="class-art class-art-druid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-hub" style="display: none;">
+        <div class="hub-container">
+            <div class="hub-burn-fx" aria-hidden="true"></div>
+            <div class="hub-dust" aria-hidden="true"></div>
+            
+            <div class="hub-header">
+                <div class="resource-bar-container">
+                    <div class="resource-pill tube-wealth">
+                        <div class="res-item" id="ui-gold">
+                            <img src="icons/gold.png" class="ui-icon" alt="Золото"> <span>0</span>
+                        </div>
+                        <div class="res-item" id="ui-crystal">
+                            <img src="icons/diamond.png" class="ui-icon" alt="Алмазы"> <span>0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="resource-bar-container" style="padding-top: 8px;">
+                    <div class="resource-pill tube-vitality" style="min-width: 55%; gap: 30px;">
+                        <div class="res-item" id="stat-hp-top">
+                            <img src="icons/health.png" class="ui-icon" alt="Здоровье"> 500
+                        </div>
+                        <div class="res-item" id="stat-shield-top">
+                            <img src="icons/armor.png" class="ui-icon" alt="Броня"> 1
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="save-indicator" style="display:none; text-align:center; font-size:0.75rem; color:#8fbf7f; padding-top:6px; letter-spacing:0.5px;">Сохранено</div>
+
+                <div class="gothic-divider-image"></div>
+            </div>
+
+            <div class="scrollable-content">
+                
+                <div id="tab-main" class="tab-content active">
+                    <div class="cards-section" id="main-cards-section" style="display: flex;"></div>
+                    
+                    <div class="menu-list">
+                        <div class="list-item" onclick="openSubTab('tab-quests'); if(typeof window.renderJournal === 'function') window.renderJournal(); if(typeof window.syncQuestSeen === 'function') window.syncQuestSeen();">
+                            <div class="list-icon"><img src="icons/quests.png" class="icon-no-frame" alt="Задания"></div>
+                            <div class="list-text">Задания</div>
+                            <div class="list-status"><div id="quests-notify-dot" class="status-dot" style="display:none; background-color: #ff4d4d; box-shadow: 0 0 5px #ff4d4d;"></div></div>
+                        </div>
+
+                        
+                        <div class="list-item">
+                            <div class="list-icon"><img src="icons/icon_roads.png" class="icon-no-frame" alt="Дороги"></div>
+                            <div class="list-text">Дороги</div><div class="list-status"><div class="status-dot"></div></div>
+                        </div>
+                        
+                        <div class="list-item">
+                            <div class="list-icon"><img src="icons/icon_arena.png" class="icon-no-frame" alt="Арена"></div>
+                            <div class="list-text">Арена</div><div class="list-status"><div class="status-dot"></div></div>
+                        </div>
+                        
+                        <div class="list-item" onclick="openSubTab('tab-shop'); if (typeof updateShopUI === 'function') updateShopUI();">
+                            <div class="list-icon">
+                                <img src="icons/shop_icon.png" class="icon-no-frame" alt="Магазин">
+                            </div>
+                            <div class="list-text" style="color:#d4af37; font-weight: bold;">Магазин</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-character" class="tab-content">
+                    <!-- Вводный эпизод «Сон»: урезанная вкладка персонажа (статы + магия + инвентарь, без настроек и читов) -->
+                    <div id="intro-char-panel">
+                        <div class="sub-header">Персонаж</div>
+                        <div class="intro-char-body">
+                            <div class="intro-char-card">
+                                <div class="intro-char-head">
+                                    <div class="intro-char-avatar" id="intro-char-avatar"><img src="icons/rumis.jpg" alt="Румис"></div>
+                                    <div>
+                                        <div class="intro-char-name">Румис</div>
+                                        <div class="intro-char-role">Избавитель</div>
+                                    </div>
+                                </div>
+                                <div class="intro-char-stats">
+                                    <div class="intro-char-stat"><span>Уровень</span><b id="intro-char-level">1</b></div>
+                                    <div class="intro-char-stat"><span>Здоровье</span><b id="intro-char-hp">500</b></div>
+                                    <div class="intro-char-stat"><span>Щит</span><b id="intro-char-shield">1</b></div>
+                                    <div class="intro-char-stat"><span>Золото</span><b id="intro-char-gold">0</b></div>
+                                </div>
+                            </div>
+                            <div class="menu-list" style="margin-top: 0;">
+                                <div class="list-item" onclick="if(typeof openSubTab === 'function') openSubTab('tab-magic')">
+                                    <div class="list-icon"><img src="icons/magic.png" class="icon-no-frame" alt="Магия"></div>
+                                    <div class="list-text">Магия</div>
+                                    <div class="list-status"></div>
+                                </div>
+                                <div class="list-item" onclick="if(typeof openSubTab === 'function') openSubTab('tab-inventory')">
+                                    <div class="list-icon"><img src="icons/inventory.png" class="icon-no-frame" alt="Инвентарь"></div>
+                                    <div class="list-text">Инвентарь</div>
+                                    <div class="list-status" id="intro-inv-count-badge" style="color:#fff;">(0)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Книга Избавителя: фон img/bg_char_profile_book.webp, элементы раскладываются поверх рамки -->
+                    <div class="char-book">
+                    <div class="char-header-block">
+                        <div class="char-avatar-frame" id="char-avatar-icon"><img src="icons/rumis.jpg" class="icon-no-frame" alt="Избавитель" style="width:100%; height:100%; border-radius:50%; object-fit:cover;"></div>
+                        <div class="char-title-block">
+                            <div class="char-name" id="profile-player-name">Избавитель</div>
+                            <div class="char-class" id="profile-player-class">Павший Избавитель</div>
+                            <div class="char-lvl">Уровень: <b id="char-lvl-val">1</b></div>
+                        </div>
+                    </div>
+                    <div class="char-stats-block">
+                        <div class="char-stat-row">Опыт: <span class="char-stat-val" id="char-xp-val">0 / 100</span> (<span id="char-xp-pct">0</span>%)</div>
+                        <div class="xp-bar-container"><div class="xp-bar-fill" id="char-xp-bar" style="width: 0%;"></div></div>
+                        
+                        <div class="char-stat-row" style="margin-top: 10px;" id="char-stat-shield">Щит: <span class="char-stat-val" id="char-shield-val">1</span> <span style="color:#aaa;" id="char-shield-base">(База: 1)</span></div>
+                        
+                        <div id="shield-skill-container" style="display:none; margin-top: 8px; background: rgba(0, 255, 204, 0.05); padding: 8px; border-radius: 4px; border: 1px solid #005566;">
+                            <div class="char-stat-row" style="margin-bottom: 4px; color: #00ffcc; font-size: 0.85rem;">Магия: Элементарный щит</div>
+                            <div style="font-size: 0.8rem; color: #88a3d6;" id="shield-skill-text">Усиление защиты: <b style="color:#00ffcc;">+0.00%</b></div>
+                        </div>
+
+                        <div class="char-stat-row" id="char-arena-row" style="margin-top: 10px;">Арена: <span class="char-stat-val">0</span> <span style="color:#aaa;">(Без лиги)</span></div>
+                    </div>
+                    </div>
+
+                    <!-- ГЛАВА 3: время суток Ирисмунда (логика в js/story/story_time.js; виден только в Ирисмунде) -->
+                    <div id="ch3-time-block" style="display:none; margin-top: 10px; background: rgba(20,26,40,0.6); border: 1px solid #3f475c; border-radius: 6px; padding: 10px;">
+                        <div style="font-size: 0.9rem; color:#fff;" id="ch3-time-line">Утро · День 1</div>
+                        <div style="font-size: 0.75rem; color:#88a3d6; margin: 6px 0 4px;">Пропустить время до:</div>
+                        <div id="ch3-time-btns" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button data-ch3-skip="morning" onclick="if(typeof window.ch3SkipTimeTo === 'function') window.ch3SkipTimeTo('morning')" style="background: linear-gradient(180deg, #2b3a5c, #15203b); border: 1px solid #d4af37; color:#fff; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem;">Утро</button>
+                            <button data-ch3-skip="day" onclick="if(typeof window.ch3SkipTimeTo === 'function') window.ch3SkipTimeTo('day')" style="background: linear-gradient(180deg, #2b3a5c, #15203b); border: 1px solid #d4af37; color:#fff; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem;">День</button>
+                            <button data-ch3-skip="evening" onclick="if(typeof window.ch3SkipTimeTo === 'function') window.ch3SkipTimeTo('evening')" style="background: linear-gradient(180deg, #2b3a5c, #15203b); border: 1px solid #d4af37; color:#fff; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem;">Вечер</button>
+                            <button data-ch3-skip="night" onclick="if(typeof window.ch3SkipTimeTo === 'function') window.ch3SkipTimeTo('night')" style="background: linear-gradient(180deg, #2b3a5c, #15203b); border: 1px solid #d4af37; color:#fff; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem;">Ночь</button>
+                        </div>
+                    </div>
+
+                    <div class="menu-list" style="margin-top: 10px;">
+                        <div class="list-item" onclick="openSubTab('tab-settings')" style="background: linear-gradient(180deg, #1f2738, #0e121a); border-color: #3f475c;">
+                            <div class="list-icon"><img src="icons/icon_settings.png" class="icon-no-frame" alt="Настройки"></div>
+                            <div class="list-text" style="color: #b0c4de;">Настройки игры</div><div class="list-status"></div>
+                        </div>
+
+                        <div class="list-item" onclick="if(typeof MainMenu !== 'undefined' && MainMenu.openSavesMenu) MainMenu.openSavesMenu('save');" style="background: linear-gradient(180deg, #1a2430, #0b1016); border-color: #35506b;">
+                            <div class="list-icon"><img src="icons/ui_log.png" class="icon-no-frame" alt="Сохранить"></div>
+                            <div class="list-text" style="color: #b0c4de;">Сохранить игру</div><div class="list-status"></div>
+                        </div>
+
+                        <div class="list-item" onclick="if(typeof openSubTab === 'function') openSubTab('tab-atlas'); if(typeof window.renderAtlas === 'function') window.renderAtlas(); document.getElementById('atlas-notify-dot').style.display='none';" style="background: linear-gradient(180deg, #2a1b0a, #140d05); border-color: #8b6914;">
+                            <div class="list-icon"><img src="icons/card_scroll.png" class="icon-no-frame" alt="Атлас мира"></div>
+                            <div class="list-text" style="color: #e8dcc7; font-weight: bold;">Атлас мира</div>
+                            <div class="list-status"><div id="atlas-notify-dot" class="status-dot" style="display:none; background-color: #ff4d4d; box-shadow: 0 0 5px #ff4d4d;"></div></div>
+                        </div>
+
+                        <div class="list-item" onclick="openSubTab('tab-talents'); if(typeof renderTalentsMenu === 'function') renderTalentsMenu();">
+                            <div class="list-icon"><img src="icons/icon_talents.png" class="icon-no-frame" alt="Таланты"></div>
+                            <div class="list-text">Таланты</div><div class="list-status"><div class="status-dot" id="talents-dot" style="display:none;"></div></div>
+                        </div>
+
+                        <div class="list-item" onclick="openSubTab('tab-magic')">
+                            <div class="list-icon"><img src="icons/magic.png" class="icon-no-frame" alt="Магия"></div><div class="list-text">Магия</div><div class="list-status"><div class="status-dot"></div></div>
+                        </div>
+                        <div class="list-item" onclick="openSubTab('tab-inventory')">
+                            <div class="list-icon"><img src="icons/inventory.png" class="icon-no-frame" alt="Инвентарь"></div><div class="list-text">Инвентарь</div><div class="list-status" id="inv-count-badge" style="color:#fff;">(0)</div>
+                        </div>
+                        <div class="list-item" onclick="if(typeof window.openEquipment === 'function') window.openEquipment();">
+                            <div class="list-icon"><img src="icons/equipment.png" class="icon-no-frame" alt="Снаряжение"></div><div class="list-text">Снаряжение</div><div class="list-status"></div>
+                        </div>
+                        <div class="list-item" id="btn-crystal-comm" style="display: none; background: linear-gradient(180deg, #002a33, #00141a); border-color: #00ffff;" onclick="if(typeof window.openCrystalCommunication === 'function') window.openCrystalCommunication();">
+                            <div class="list-icon"><img src="icons/card_crystal.png" class="icon-no-frame" alt="Кристалл связи"></div>
+                            <div class="list-text" style="color: #00ffff; font-weight: bold;">Кристалл связи</div>
+                            <div class="list-status"></div>
+                        </div>
+                        <div class="list-item" onclick="openSubTab('tab-bank')">
+                            <div class="list-icon"><img src="icons/bank.png" class="icon-no-frame" alt="Копилка"></div><div class="list-text">Копилка</div><div class="list-status" style="color: #00ffff;" id="bank-count-badge"><img src="icons/diamond.png" class="ui-icon"> 0</div>
+                        </div>
+                        
+                        <!-- === КНОПКА ПАСХАЛКИ === -->
+                        <div class="section-divider"></div>
+
+                        <div class="list-item" onclick="if(typeof window.startSpiritHandDialogue === 'function') window.startSpiritHandDialogue();" style="background: linear-gradient(180deg, #1a0a2a, #0d0514); border-color: #6600cc;">
+                            <div class="list-icon"><img src="icons/ghost_dialogue.jpg" class="icon-no-frame" alt="Длань духа"></div>
+                            <div class="list-text" style="color: #b366ff; font-weight: bold; font-style: italic;">Длань духа</div>
+                        </div>
+
+                        <!-- === СКРЫТЫЙ КОНТЕЙНЕР РАЗРАБОТЧИКА === -->
+                        <div id="dev-tools-container" style="display: none; margin-top: 5px;">
+                            <div class="list-item" onclick="devSetGold()" style="background: linear-gradient(180deg, #3d3300, #1f1a00); border-color: #ffd700;">
+                                <div class="list-icon"><img src="icons/gold.png" class="ui-icon" alt="Золото"></div>
+                                <div class="list-text" style="color: #ffd700; font-weight: bold;">Выдать золото (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="devSetDiamonds()" style="background: linear-gradient(180deg, #003344, #001a22); border-color: #00ffff;">
+                                <div class="list-icon"><img src="icons/diamond.png" class="ui-icon" alt="Алмазы"></div>
+                                <div class="list-text" style="color: #00ffff; font-weight: bold;">Выдать алмазы (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="devSetLevel()" style="background: linear-gradient(180deg, #1b3820, #0d1c10); border-color: #00ff88;">
+                                <div class="list-icon"><img src="icons/res_xp.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #00ff88; font-weight: bold;">Изменить уровень (Dev)</div>
+                            </div>
+                            
+                            <div class="list-item" onclick="if(typeof window.unlockAllAtlasDev === 'function') window.unlockAllAtlasDev();" style="background: linear-gradient(180deg, #003a3a, #001a1a); border-color: #00bcd4;">
+                                <div class="list-icon"><img src="icons/card_path.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #80deea; font-weight: bold;">Открыть все записи атласа (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceUnlockNecroDev()" style="background: linear-gradient(180deg, #2b0c36, #120417); border-color: #7b1fa2;">
+                                <div class="list-icon"><img src="icons/necro_master.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ce93d8; font-weight: bold;">К Некроманту (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceUnlockArenaDev()" style="background: linear-gradient(180deg, #004400, #002200); border-color: #008800;">
+                                <div class="list-icon"><img src="icons/icon_arena.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #00ff00; font-weight: bold;">Открыть Арену (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceUnlockRoadsDev()" style="background: linear-gradient(180deg, #440044, #220022); border-color: #880088;">
+                                <div class="list-icon"><img src="icons/icon_roads.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ff00ff; font-weight: bold;">Открыть Дороги (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceUnlockChapter2Dev()" style="background: linear-gradient(180deg, #442200, #221100); border-color: #884400;">
+                                <div class="list-icon"><img src="icons/card_castle_gate.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ff8800; font-weight: bold;">Открыть Главу 2 (Dev)</div>
+                            </div>
+                            
+                            <div class="list-item" onclick="forceUnlockTownHallDev()" style="background: linear-gradient(180deg, #440000, #220000); border-color: #ff0000;">
+                                <div class="list-icon"><img src="icons/icon_townhall.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ff4d4d; font-weight: bold;">К Ратуше (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceUnlockBloodsuckerDev()" style="background: linear-gradient(180deg, #3b0010, #1d0008); border-color: #ff1744;">
+                                <div class="list-icon"><img src="icons/spirit_bloodsucker.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ff6680; font-weight: bold;">К Кровопийце (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceFireVillageDev()" style="background: linear-gradient(180deg, #4a1c00, #200b00); border-color: #ff6d00;">
+                                <div class="list-icon"><img src="icons/card_village_ruin.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ffab40; font-weight: bold;">Отправиться к сгоревшей деревне (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="forceVillageReturnDev()" style="background: linear-gradient(180deg, #2a2a10, #14140a); border-color: #d4af37;">
+                                <div class="list-icon"><img src="icons/card_village_rebuild.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ffd700; font-weight: bold;">Первое возвращение в деревню (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="openCh3DevMenu()" style="background: linear-gradient(180deg, #2a2410, #14100a); border-color: #c8b273;">
+                                <div class="list-icon"><img src="icons/icon_irismond.webp" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #c8b273; font-weight: bold;">Читы Ирисмунд (Dev)</div>
+                            </div>
+
+                            <div class="list-item" onclick="if(typeof showChangeClassMenu === 'function') showChangeClassMenu();" style="background: linear-gradient(180deg, #15203b, #090d1a); border-color: #29385c;">
+                                <div class="list-icon"><img src="icons/class_defender.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #00b3ff; font-weight: bold;">Сменить класс (Тест)</div>
+                            </div>
+
+                            <div class="list-item" onclick="if(typeof resetProgress === 'function') resetProgress();" style="background: linear-gradient(180deg, #660000, #330000); border-color: #aa0000;">
+                                <div class="list-icon"><img src="icons/ui_defeat.png" class="icon-no-frame" alt=""></div>
+                                <div class="list-text" style="color: #ffcccc; font-weight: bold;">Сбросить прогресс</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="tab-talents" class="tab-content"></div>
+
+                <div id="tab-settings" class="tab-content">
+                    <div class="sub-header" data-i18n="hub.settings">Настройки</div>
+                    <div class="back-btn" onclick="switchTabHook('character', document.getElementById('nav-btn-character'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> К персонажу</div>
+                    
+                    <div style="padding: 20px; color: #e0f7fa;">
+                        <h3 style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #d4af37; border-bottom: 1px solid #29385c; padding-bottom: 5px;">Музыка и звук</h3>
+                        
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 15px;">
+                            <span style="font-size: 1.1rem;">Громкость</span>
+                            <span id="volume-val-display" style="color: #00ffcc; font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-weight: bold;">60%</span>
+                        </div>
+                        
+                        <input type="range" id="volume-slider" min="0" max="100" value="60" oninput="updateVolume(this.value)" style="margin-top: 15px;">
+                        
+                        <button id="mute-btn" class="start-btn glint-btn" style="width: 100%; padding: 10px; font-size: 1.1rem; margin-top: 30px; animation: none;" onclick="toggleMute()">
+                            Выключить музыку
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-domain" class="tab-content">
+                    <div class="shop-header">Деревня</div>
+                    
+                    <div id="domain-locked" style="padding: 40px; text-align: center; color: #88a3d6;">
+                        <div style="margin-bottom: 20px;"><img src="icons/card_castle_gate.png" class="icon-no-frame" style="width: 96px; height: 96px; object-fit: contain; opacity: 0.85;" alt=""></div>
+                        <h2 data-i18n="hub.domain">Ваш Домен</h2>
+                        <p>Доступ к управлению деревней закрыт.<br>Продолжайте путь Избавителя.</p>
+                    </div>
+
+                    <div id="domain-unlocked" style="display:none; text-align: center; padding-top: 20px;">
+                        <div style="height: 200px; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 10px;">
+                            <img src="icons/fullelder.png" style="max-height: 100%; object-fit: contain;" alt="Староста">
+                        </div>
+                        <div style="color: #ccc; font-size: 0.9rem; font-family: 'EB Garamond', serif; margin-bottom: 20px; font-style: italic;">«Ждём ваших указаний, господин Избавитель.»</div>
+                        
+                        <div class="menu-list" style="text-align: left;">
+                            <div class="list-item" onclick="if(typeof enterTownHall === 'function') enterTownHall();">
+                                <div class="list-icon"><img src="icons/icon_townhall.png" class="icon-no-frame" alt="Ратуша"></div>
+                                <div class="list-text">Ратуша</div><div class="list-status"><div class="status-dot"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-quests" class="tab-content">
+                    <div class="sub-header" data-i18n="hub.quests">Задания</div>
+                    <div class="back-btn" onclick="switchTab('main', document.getElementById('nav-btn-main'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> На главную</div>
+                    <div id="journal-panel"></div>
+                    <div class="sub-header" data-i18n="hub.today">На сегодня</div>
+                    <div id="quest-list"></div>
+                </div>
+
+                <div id="tab-bank" class="tab-content">
+                    <div class="sub-header" data-i18n="hub.vault">Копилка</div>
+                    <div class="back-btn" onclick="switchTab('character', document.getElementById('nav-btn-character'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> К персонажу</div>
+                    
+                    <div style="padding: 20px; text-align: center;">
+                        <div style="margin-bottom: 20px;">
+                            <img src="icons/bank_dragon_art.png" alt="Дракон-копилка" style="width: 120px; height: 120px; object-fit: contain; display: block; margin: 0 auto; filter: drop-shadow(0 0 15px rgba(0, 179, 255, 0.4));">
+                        </div>
+                        
+                        <div style="color: #e0f7fa; margin-bottom: 10px; font-size: 1.1rem;">В копилке: <b id="bank-balance" style="color: #00ffff;"><img src="icons/diamond.png" class="ui-icon"> 0</b></div>
+                        <div style="color: #88a3d6; font-size: 0.9rem; margin-bottom: 20px;">На руках: <span id="bank-hand"><img src="icons/diamond.png" class="ui-icon"> 0</span></div>
+                        
+                        <input type="number" id="bank-input" class="bank-input" placeholder="Сумма" min="1">
+                        
+                        <div style="display: flex; justify-content: center; gap: 10px;">
+                            <button class="btn-quest glint-btn active" style="width: 45%; background: linear-gradient(180deg, #005566, #002b33); border-color: #0088aa; font-size: 1rem; padding: 10px;" onclick="if(typeof depositBank === 'function') depositBank();">Пополнить</button>
+                            <button class="btn-quest glint-btn active" style="width: 45%; background: linear-gradient(180deg, #660066, #330000); border-color: #aa00aa; font-size: 1rem; padding: 10px;" onclick="if(typeof withdrawBank === 'function') withdrawBank();">Забрать</button>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <a href="#" onclick="openSubTab('tab-bank-info')" style="color: #88a3d6; font-size: 0.85rem; text-decoration: underline;">Подробнее о копилке</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-bank-info" class="tab-content">
+                    <div class="sub-header" data-i18n="hub.aboutVault">О копилке</div>
+                    <div class="back-btn" onclick="openSubTab('tab-bank')"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> Назад в копилку</div>
+                    
+                    <div style="padding: 15px; color: #e0f7fa; font-size: 0.9rem; line-height: 1.5;">
+                        <p><b>Копилка</b> доступна с <b>30 уровня</b> персонажа (или раньше, если будут получены алмазы в копилку на более низком уровне).</p>
+                        <p>Она даёт возможность собирать алмазы для:</p>
+                        <ul style="padding-left: 20px; color: #88a3d6;">
+                            <li>повышения уровней навыков магии</li>
+                            <li>обучения новому качеству алхимии</li>
+                            <li>расширения домена</li>
+                            <li>получения возможности сохранения дополнительных наборов снаряжения и талантов</li>
+                        </ul>
+                        <p>Внесённые в неё алмазы можно будет потратить на следующее такое повышение, обучение или получение возможности сохранения дополнительных наборов. Алмазы из копилки можно также потратить на приобретение личного аватара, личного смайла, личного подарка или образа снаряжения.</p>
+                    </div>
+                </div>
+
+                <div id="tab-shop" class="tab-content">
+                    <div class="shop-header">Магазин редкостей</div>
+                    <div class="back-btn" onclick="switchTab('main', document.getElementById('nav-btn-main'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> Вернуться на главную</div>
+                    
+                    <div style="text-align: center; color: #00ffcc; font-size: 0.8rem; margin: 10px 0;">Испытай удачу — получи вещь высокого уровня!</div>
+
+                    <div id="shop-fear-item" class="shop-item-card" style="display:none; border-color:#9932cc; box-shadow: inset 0 0 10px rgba(153,50,204,0.3);">
+                        <div class="shop-item-icon-wrapper">
+                            <div style="font-size:2rem; margin:10px;"><img src="icons/fear_amulet.png" class="icon-no-frame" alt="Амулет Бесстрашия"></div>
+                        </div>
+                        <div class="shop-item-details">
+                            <div class="shop-item-title" style="color:#e680ff;">Амулет Бесстрашия</div>
+                            <div class="shop-item-desc">Снижает накопление Страха в боях с аристократами на 30%.</div>
+                            <button class="shop-buy-btn glint-btn" style="background: linear-gradient(180deg, #4b0082, #29004d); border-color:#9932cc;" onclick="if(typeof buyFearAmulet === 'function') buyFearAmulet();">Купить за 1500 <img src="icons/gold.png" class="ui-icon"></button>
+                            <div class="shop-item-chance">Рекомендуется перед боем с духами-аристократами</div>
+                        </div>
+                    </div>
+
+                    <div class="shop-item-card">
+                        <div class="shop-item-icon-wrapper">
+                            <img src="icons/shop_equip.png" class="icon-no-frame" alt="Случайное снаряжение">
+                        </div>
+                        <div class="shop-item-details">
+                            <div class="shop-item-title">Случайное снаряжение, 1 ур</div>
+                            <div class="shop-item-desc">Случайная вещь вашего класса: шляпа, мантия, посох или сапоги</div>
+                            <button class="shop-buy-btn glint-btn" onclick="if(typeof buyItem === 'function') buyItem('equip');">Купить за 100 <img src="icons/gold.png" class="ui-icon"></button>
+                            <div class="shop-item-chance">Выпадает снаряжение вашего класса</div>
+                        </div>
+                    </div>
+
+                    <div class="shop-item-card">
+                        <div class="shop-item-icon-wrapper">
+                            <img src="icons/shop_skill.png" class="icon-no-frame" alt="Случайная книга">
+                        </div>
+                        <div class="shop-item-details">
+                            <div class="shop-item-title">Случайная книга, 1 ур</div>
+                            <div class="shop-item-desc">Книга магии: случайно повышает прогресс одного из заклинаний вашего класса, «Резервуара маны» или «Сопротивления магии»</div>
+                            <button class="shop-buy-btn glint-btn" onclick="if(typeof buyItem === 'function') buyItem('skill');">Купить за 100 <img src="icons/gold.png" class="ui-icon"></button>
+                            <div class="shop-item-chance">Цена растёт на 50 золота с каждой покупкой</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-inventory" class="tab-content">
+                    <div class="sub-header" data-i18n="hub.inventory">Ваш инвентарь</div>
+                    <div class="back-btn" onclick="switchTab('character', document.getElementById('nav-btn-character'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> К персонажу</div>
+                    <div class="inv-section-title"><img src="icons/equipment.png" class="ui-icon"> Надето на вас</div><div id="inv-equipped-list" style="padding: 10px 15px; background: #0a0e1c;"></div>
+                    <div class="inv-section-title"><img src="icons/inventory.png" class="ui-icon"> Экипировка в рюкзаке</div><div id="inv-equip-list" style="padding: 0 0 10px 0;"></div>
+                    <div class="inv-section-title">Книги и свитки</div><div id="inv-skill-list" style="padding: 0 0 10px 0;"></div>
+                </div>
+
+                <div id="tab-magic" class="tab-content">
+                    <div class="sub-header" data-i18n="hub.spellbook">Книга заклинаний</div>
+                    <div class="back-btn" onclick="switchTab('character', document.getElementById('nav-btn-character'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> К персонажу</div>
+                    <div id="magic-list" style="padding: 0 0 10px 0;"></div>
+                </div>
+
+                <div id="tab-atlas" class="tab-content">
+                    <div class="sub-header" style="background: linear-gradient(180deg, #1a1005, #0a0500); border-bottom: 2px solid #d4af37; color: #d4af37;" data-i18n="hub.atlas">Атлас мира</div>
+                    <div class="back-btn" onclick="switchTabHook('character', document.getElementById('nav-btn-character'))"><img src="icons/ui_back.png" class="ui-icon" alt="" style="vertical-align:middle; margin-right:5px;"> К персонажу</div>
+                    <div style="padding: 15px; text-align: center; color: #88a3d6; font-size: 0.9rem; font-style: italic; margin-bottom: 10px;">
+                        «Знания — единственный свет в этой тьме.»
+                    </div>
+                    <div id="atlas-filters" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px;"></div>
+                    <div style="padding: 10px 10px 0;">
+                        <input id="atlas-search" type="text" placeholder="Поиск по атласу..." autocomplete="off"
+                            oninput="if (typeof window.onAtlasSearchInput === 'function') window.onAtlasSearchInput(this.value)"
+                            style="width: 100%; box-sizing: border-box; background: rgba(10,14,20,0.9); border: 1px solid #29344d; border-radius: 6px; color: #e0f7fa; padding: 8px 10px; font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.9rem; outline: none;">
+                    </div>
+                    <div id="atlas-content-area" style="padding: 10px 10px 20px 10px; display: flex; flex-direction: column;"></div>
+                </div>
+
+                <div id="tab-battle" class="tab-content">
+                    <div class="shop-header" style="flex-shrink: 0; background: linear-gradient(180deg, #151021, #0a0e1c); border-bottom: 2px solid #3f3b63; color: #fff;" data-i18n="battle.duel">Поединок</div>
+                    
+                    <div class="battle-entity-card battle-enemy-bg">
+                        <div id="battle-enemy-icon-container" style="width: 50px; height: 50px; background: #000; border: 2px solid #ff4d4d; border-radius: 4px; display: flex; justify-content: center; align-items: center; overflow: hidden; font-size: 2rem;"><img src="icons/enemy_cursed_thug.jpg" class="icon-no-frame" alt="" style="width:100%; height:100%; object-fit:cover; transform: scale(1.05); border-radius:8px;"></div>
+                        <div style="flex-grow: 1; margin-left: 10px;">
+                            <div style="display: flex; justify-content: space-between; color: #fff; font-weight: bold; margin-bottom: 5px;">
+                                <span id="battle-enemy-name" style="color:#ffcccc;">Маг-бандит</span>
+                                <span id="enemy-hp-text"><img src="icons/health.png" class="ui-icon"> 200</span>
+                            </div>
+                            <div id="crit-warning" style="display:none; color:#ff0000; font-weight:bold; text-align:center; animation: fastBlink 0.5s infinite; font-size: 0.8rem; margin-bottom: 2px; text-shadow: 0 0 5px #ff0000;">
+                                ВНИМАНИЕ! КРИТИЧЕСКАЯ АТАКА! 
+                            </div>
+                            
+                            <div class="battle-bar-tube">
+                                <div class="battle-bar-channel">
+                                    <div id="enemy-hp-bar" class="battle-liquid fill-hp-enemy" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div id="enemy-mana-container" style="display:none; margin-top: 6px;">
+                                <div class="battle-bar-tube small-tube">
+                                    <div class="battle-bar-channel">
+                                        <div id="enemy-mana-bar" class="battle-liquid fill-mana-enemy" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="enemy-rage-container" style="display:none; margin-top: 6px;">
+                                <div class="battle-bar-tube small-tube">
+                                    <div class="battle-bar-channel">
+                                        <div id="enemy-rage-bar" class="battle-liquid fill-rage" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="intro-enemy-status" style="display:none; width:100%; margin-top:6px; padding-top:4px; border-top:1px solid rgba(178,102,255,0.25); color:#d8c8ff; font-size:0.72rem; line-height:1.3;"></div>
+                    </div>
+
+                    <div id="battle-talents-container" style="flex-shrink: 0; display: flex; justify-content: center; margin: 0 10px 5px 10px; gap: 10px; min-height: 25px;"></div>
+
+                    <div id="battle-spells-container" style="flex-shrink: 0; display: flex; justify-content: space-around; margin: 0 10px 5px 10px; flex-wrap: wrap; gap: 10px;"></div>
+
+                    <div id="battle-potions-container" style="flex-shrink: 0; display: flex; justify-content: flex-start; margin: 0 10px 5px 10px; flex-wrap: wrap; gap: 6px;"></div>
+
+                    <div class="battle-mana-block" style="flex-shrink: 0; margin: 5px 15px 10px 15px;">
+                        <div style="color: #00b3ff; font-weight: bold; font-size: 0.85rem; margin-bottom: 5px; text-align: center;"><span id="mana-label-text">МАНА:</span> <span id="mana-text" style="color:#fff;">0%</span></div>
+                        <div class="battle-bar-tube">
+                            <div class="battle-bar-channel">
+                                <div id="mana-bar" class="battle-liquid fill-mana-player" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="battle-entity-card">
+                        <div style="width: 50px; height: 50px; background: #000; border: 2px solid #00b3ff; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 2rem;" id="battle-player-icon"><img src="icons/rumis.jpg" class="icon-no-frame" alt="" style="width:100%; height:100%; border-radius:8px; object-fit:cover; transform: scale(1.05);"></div>
+                        <div style="flex-grow: 1; margin-left: 10px; width: calc(100% - 60px);">
+                            <div style="display: flex; justify-content: space-between; color: #fff; font-weight: bold; margin-bottom: 5px; align-items: center;">
+                                <span id="battle-player-name" style="color:#e0f7fa;">Герой</span>
+                                <div>
+                                    <span id="battle-shield-timer" style="display:none; color:#00ffcc; font-size:0.85rem; margin-right:8px; text-shadow: 0 0 5px #00ffcc;"><img src="icons/armor.png" class="ui-icon"> 8.0с</span>
+                                    <span id="player-hp-text"><img src="icons/health.png" class="ui-icon"> 500</span>
+                                </div>
+                            </div>
+                            <div class="battle-bar-tube">
+                                <div class="battle-bar-channel">
+                                    <div id="player-hp-bar" class="battle-liquid fill-hp-player" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="intro-player-status" style="display:none; width:100%; margin-top:6px; padding-top:4px; border-top:1px solid rgba(143,196,255,0.22); color:#cfe6ff; font-size:0.72rem; line-height:1.3;"></div>
+                        
+                        <div id="player-fear-container" style="display:none; width: 100%; margin-top: 8px; position: relative;">
+                            <div style="position: absolute; width: 100%; text-align: center; color: #fff; font-size: 0.6rem; font-weight: bold; line-height: 26px; z-index: 6; text-shadow: 0 0 2px #000;">СТРАХ</div>
+                            <div class="battle-bar-tube">
+                                <div class="battle-bar-channel">
+                                    <div id="player-fear-bar" class="battle-liquid fill-fear" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="battle-novariy-card" class="battle-entity-card" style="display: none;">
+                        <div id="battle-novariy-icon" style="width: 50px; height: 50px; background: #000; border: 2px solid #b9e4ff; border-radius: 4px; display: flex; justify-content: center; align-items: center; overflow: hidden; font-size: 2rem;"></div>
+                        <div style="flex-grow: 1; margin-left: 10px; width: calc(100% - 60px);">
+                            <div style="display: flex; justify-content: space-between; color: #fff; font-weight: bold; margin-bottom: 5px; align-items: center;">
+                                <span style="color:#b9e4ff;">Новарий</span>
+                                <span id="battle-novariy-hp-text"><img src="icons/health.png" class="ui-icon"> 4000</span>
+                            </div>
+                            <div class="battle-bar-tube">
+                                <div class="battle-bar-channel">
+                                    <div id="battle-novariy-hp-bar" class="battle-liquid fill-hp-player" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; color: #9fb3d1; font-size: 0.65rem; margin-top: 4px;">
+                                <span>Мана</span>
+                                <span id="battle-novariy-mana-text">100%</span>
+                            </div>
+                            <div class="battle-bar-tube small-tube">
+                                <div class="battle-bar-channel">
+                                    <div id="battle-novariy-mana-bar" class="battle-liquid fill-mana-player" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="battle-log-wrap" style="margin: 0 10px 10px 10px; display: flex; flex-direction: column; align-items: center;">
+                        <div id="battle-log"></div>
+                    </div>
+                </div>
+
+                <div id="dialogue-screen">
+                    <div class="dialogue-portrait" id="dlg-portrait"></div>
+                    <div class="dialogue-box">
+                        <div class="dialogue-speaker" id="dlg-speaker">Маг-бандит</div>
+                        <div class="dialogue-text" id="dlg-text">Текст диалога...</div>
+                        <div class="dialogue-options" id="dlg-options"></div>
+                    </div>
+                </div>
+
+                <div id="loot-alert" class="custom-alert">
+                    <div id="loot-alert-text">Вы получили предмет!</div>
+                    <div id="loot-alert-btns" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                        <button data-i18n="common.ok" onclick="if(typeof window.closeLootAlert === 'function') window.closeLootAlert();">Отлично</button>
+                    </div>
+                </div>
+
+            </div> 
+
+            <!-- ИНТЕРАКТИВНЫЙ ЧЕРНЫЙ ЭКРАН ФИНАЛА ГЛАВЫ 1 -->
+            <div id="black-screen-ending" style="display: none; position: absolute; inset: 0; background: #050505; z-index: 9999; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0; transition: opacity 3s ease;">
+                <p style="color: #e0f7fa; font-family: 'EB Garamond', serif; font-size: 1.8rem; font-style: italic; margin-bottom: 40px; text-shadow: 0 0 15px rgba(255,0,0,0.5);">Что я наделал...<br><br>Может, так было правильно?</p>
+                <div style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #d4af37; font-size: 1.2rem; margin-bottom: 40px; letter-spacing: 2px;">Конец первой главы</div>
+                <div style="display: flex; gap: 20px;">
+                    <button class="start-btn glint-btn" onclick="window.continueAfterEnding()" style="font-size: 1rem; padding: 10px 25px; background: linear-gradient(180deg, #005566, #002b33); border-color: #0088aa;">Продолжить путь</button>
+                    <button class="start-btn glint-btn" onclick="if(typeof resetProgress === 'function') resetProgress();" style="font-size: 1rem; padding: 10px 25px; background: linear-gradient(180deg, #4a0000, #220000); border-color: #ff4d4d;">Начать заново</button>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active" id="nav-btn-main" onclick="window.switchTabHook('main', this)">
+                    <div class="nav-icon"><img src="icons/main.png" alt="Главная" onerror="this.style.display='none'"></div><div class="nav-text" data-i18n="nav.main">Главная</div>
+                </div>
+                <div class="nav-item" id="nav-btn-character" onclick="window.switchTabHook('character', this)">
+                    <div class="nav-icon"><img src="icons/pers.png" alt="Персонаж" class="icon-pers" onerror="this.style.display='none'"></div><div class="nav-text" data-i18n="nav.character">Персонаж</div>
+                </div>
+                <div class="nav-item" id="nav-btn-domain" onclick="window.switchTabHook('domain', this)">
+                    <div class="nav-icon"><img src="icons/domen.png" alt="Домен" onerror="this.style.display='none'"></div><div class="nav-text" data-i18n="nav.domain">Домен</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Слоты сохранений: авто + ручные, локально и в облаке профиля -->
+    <div id="save-slots-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100001;">
+        <div style="width: 92%; max-width: 430px; max-height: 80vh; overflow: auto; background: #141318; border: 1px solid #4a3f35; padding: 20px; border-radius: 4px;">
+            <h2 id="save-slots-title" style="font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #ffd276; margin-top: 0; font-size: 1.2rem; text-align: center;">Сохранить игру</h2>
+            <div style="height: 1px; background: linear-gradient(90deg, transparent, #4a3f35, transparent); margin-bottom: 14px;"></div>
+            <div id="save-slots-cloud" style="display: none; text-align: center; font-size: 0.75rem; color: #8fb8d8; margin-bottom: 10px;"></div>
+            <div id="save-slots-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+            <div id="save-slots-admin" style="display:none; margin-top:14px; border-top:1px solid #4a3f35; padding-top:12px;">
+                <div style="color:#c9a86a; font-size:0.8rem; margin-bottom:6px;">Поддержка (админ)</div>
+                <div style="display:flex; gap:6px;">
+                    <input id="save-admin-query" type="text" placeholder="ID игрока или ник" style="flex:1; min-width:0; background:#0d0c10; border:1px solid #4a3f35; color:#e0d7c7; padding:6px 8px; border-radius:4px; font-size:0.8rem;">
+                    <button class="start-btn glint-btn menu-btn menu-btn--secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="MainMenu.adminSearchSaves()">Найти</button>
+                </div>
+                <div id="save-admin-results" style="margin-top:8px; font-size:0.8rem; color:#b0a595;"></div>
+            </div>
+            <input type="file" id="save-import-file" accept="application/json,.json" style="display: none;" onchange="MainMenu.onImportFile(this)">
+            <div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+                <button class="start-btn glint-btn menu-btn menu-btn--secondary" style="flex: 1; min-width: 110px;" onclick="MainMenu.exportAllSlots()">
+                    <span class="btn-label">Экспорт всех</span>
+                </button>
+                <button class="start-btn glint-btn menu-btn menu-btn--secondary" style="flex: 1; min-width: 110px;" onclick="document.getElementById('save-import-file').click()">
+                    <span class="btn-label">Импорт сейва</span>
+                </button>
+                <button class="start-btn glint-btn menu-btn menu-btn--secondary" style="flex: 1; min-width: 110px;" onclick="MainMenu.closeSavesMenu()">
+                    <span class="btn-label">Закрыть</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js?v=1.0.48"></script>
+    <script src="js/menu.js?v=1.0.25"></script>
+    <script src="js/lang/glossary.js?v=1.0.1"></script>
+    <script src="js/lang/lang_core.js?v=1.0.18"></script>
+    <script src="js/lang/ru.js?v=1.0.5"></script>
+    <script src="js/lang/en.js?v=1.0.54"></script>
+    <script src="js/state.js?v=1.0.114"></script>
+    <!-- ui_compat ДО ui_core: заглушки перезаписываются настоящими функциями.
+         После core шимы (function X(){ window.X(); }) саморекурсивны и ломают игру. -->
+    <script src="js/ui/ui_compat.js?v=1.0.1"></script>
+    <script src="js/ui/ui_core.js?v=1.0.29"></script>
+    <script src="js/ui/ui_dev.js?v=1.0.4"></script>
+    <script src="js/ui/ui_cards.js?v=1.0.57"></script>
+    <script src="js/ui/domain.js?v=1.0.14"></script>
+    <script src="js/ui/inventory.js?v=1.0.14"></script>
+    <script src="js/ui/shop.js?v=1.0.12"></script>
+    <script src="js/ui/arena_shop.js?v=1.0.11"></script>
+    <script src="js/ui/arena.js?v=1.0.11"></script>
+    <script src="js/story/story_data.js?v=1.0.44"></script>
+    <script src="js/story/story_core.js?v=1.0.48"></script>
+    <script src="js/story/story_be.js?v=1.0.9"></script>
+    <script src="js/story/story_intro.js?v=1.0.17"></script>
+    <script src="js/story/story_chapter1.js?v=1.0.23"></script>
+    <script src="js/story/story_transitions.js?v=1.0.18"></script>
+    <script src="js/story/story_interlude.js?v=1.0.15"></script>
+    <script src="js/story/story_elder_clue.js?v=1.0.12"></script>
+    <script src="js/story/story_chapter3.js?v=1.0.31"></script>
+    <script src="js/story/story_sect.js?v=1.0.23"></script>
+    <script src="js/story/story_alchemy.js?v=1.0.27"></script>
+    <script src="js/story/story_manor.js?v=1.0.36"></script>
+    <script src="js/story/story_time.js?v=1.0.36"></script>
+    <script src="js/story/story_elder_call.js?v=1.0.4"></script>
+    <script src="js/story/story_elder_chronicle.js?v=1.0.9"></script>
+    <script src="js/story/story_lower.js?v=1.0.12"></script>
+    <script src="js/story/story_lina_knives.js?v=1.0.10"></script>
+    <script src="js/story/story_lucian.js?v=1.0.19"></script>
+    <script src="js/story/story_barto_despair.js?v=1.0.9"></script>
+    <script src="js/story/story_durrian_armor.js?v=1.0.11"></script>
+    <script src="js/story/story_ball_eve.js?v=1.0.35"></script>
+    <script src="js/story/story_act2.js?v=1.0.97"></script>
+    <script src="js/story/story_act3_descent.js?v=1.0.24"></script>
+<script src="js/story/story_act3_failed.js?v=1.0.33"></script>
+    <script src="js/story/story_act3_finale.js?v=1.0.35"></script>
+<script src="js/story/story_chapter2.js?v=1.0.24"></script>
+    <script src="js/gameplay/quests.js?v=1.0.15"></script>
+    <script src="js/gameplay/journal.js?v=1.0.47"></script>
+    <script src="js/gameplay/exploration.js?v=1.0.16"></script>
+    <script src="js/combat/magic.js?v=1.0.30"></script>
+    
+    <script src="js/combat/combat_ui.js?v=1.0.14"></script>
+    <script src="js/combat/combat_calc.js?v=1.0.44"></script>
+    <script src="js/combat/combat_items.js?v=1.0.21"></script>
+    <script src="js/combat/combat_bosses.js?v=1.0.9"></script>
+    <script src="js/combat/combat_end.js?v=1.0.52"></script>
+    <script src="js/combat/combat_core.js?v=1.0.93"></script>
+    <script src="js/combat/combat_ticks.js?v=1.0.1"></script>
+    <script src="js/combat/battle_intro.js?v=1.0.10"></script>
+    <script src="js/combat/combat_fx.js?v=1.0.6"></script>
+    <script src="js/combat/ambient_fx.js?v=1.0.0"></script>
+    <script src="js/combat/rain_fx.js?v=1.0.0"></script>
+    
+    <script src="js/sound_manager.js?v=1.0.8"></script>
+    <script src="js/net/config.js?v=1.0.0"></script>
+    <script src="js/net/profile.js?v=1.0.9"></script>
+    <script src="js/net/domain_net.js?v=1.0.8"></script>
+    <script src="js/main.js?v=1.0.11"></script>
+
+    <script src="js/app/atlas-data.js?v=1.0.22"></script>
+    <script src="js/app/hub-view.js?v=1.0.24"></script>
+    <script>
+        // ПРОД-ЧИСТКА (15.11): дев-инструменты не грузятся на публичном сайте.
+        // Дев-режим: автоматически на localhost/127.0.0.1/::1 или принудительно
+        // ?dev=1 (для проверки на проде). На localhost можно отключить через
+        // ?nodev=1 — тест прод-режима без деплоя.
+        window.__isDevRuntime = (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]nodev=1/.test(location.search)) || /[?&]dev=1/.test(location.search);
+        if (window.__isDevRuntime) {
+            document.write('<script src="js/app/dev-unlocks.js?v=1.0.36"><\/script>');
+        }
+    </script>
+    <script src="js/app/audio-controller.js?v=1.0.8"></script>
+    <script src="js/app/store.js?v=1.0.11"></script>
+    <script src="js/app/hooks.js?v=1.0.25"></script>
+<script>
+    if (window.__isDevRuntime) {
+        document.write('<script src="js/debug/auto_runner.js?v=1.0.7"><\/script>');
+        document.write('<script src="js/debug/irismond_runner.js?v=1.1.7"><\/script>');
+    }
+</script>
+</body>
+</html>

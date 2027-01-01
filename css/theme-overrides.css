@@ -1,0 +1,3067 @@
+/** THEME OVERRIDES — второй слой стилей, вынесен из index.html (строки 15-411).
+ *  Подключён ПОСЛЕ css/style.css и css/main_menu.css и ПЕРЕОПРЕДЕЛЯЕТ их;
+ *  css/mobile.css идёт ещё позже. Порядок подключения менять нельзя. */
+        /* === КАСТОМНЫЙ СКРОЛЛБАР === */
+        ::-webkit-scrollbar { width: 6px; background-color: #05060a; }
+        ::-webkit-scrollbar-track { background: #0a0c12; border-left: 1px solid #1a1e2b; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #3f475c, #1a1e2b); border: 1px solid #7382a6; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #8b0000, #4a0000); border-color: #ff4d4d; }
+
+        /* === КАСТОМНЫЙ ПОЛЗУНОК (SLIDER) === */
+        input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; background: transparent; outline: none; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+            background: radial-gradient(circle, #00ffff, #0055ff); cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.6), inset 0 0 4px #000; 
+            margin-top: -8px; border: 2px solid #0a0e1c; transition: 0.2s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 15px rgba(0, 255, 255, 0.9); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 6px; cursor: pointer; background: #0a0e1c;
+            border-radius: 3px; border: 1px solid #3f3b63; box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        /* === БАЗА === */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #050505; 
+            color: #e0e0e0; font-family: 'EB Garamond', serif; font-size: 18px; 
+            overflow: hidden; display: flex; justify-content: center; align-items: center;
+            user-select: none; transition: background 1.5s ease-in-out;
+        }
+
+        /* Дарк-фэнтези типографика: заголовки и кнопки — Kelly Slab, текст — EB Garamond */
+        h1, h2, h3, .char-name, .btn-quest, .btn-action, .start-btn, .shop-header, .sub-header,
+        .card-title, .quest-title, .quest-reward, .shop-item-title, .shop-buy-btn, .list-status,
+        .res-item, .nav-text, .back-btn, .locked-badge, .char-class, .char-lvl, .dialogue-speaker,
+        .battle-rune, .talent-btn, .custom-alert button, .menu-btn, .game-title, .game-subtitle {
+            font-family: 'Kelly Slab', 'Cormorant Unicase', serif !important;
+        }
+
+        h1, h2, h3, .sub-header, .shop-header, .game-title {
+            letter-spacing: 1px;
+        }
+
+        .card-title, .nav-text, .locked-badge, .dialogue-speaker, .list-status {
+            letter-spacing: 0.5px;
+        }
+
+        .btn-quest, .btn-action, .start-btn, .shop-buy-btn, .back-btn, .res-item, .char-name {
+            letter-spacing: 0.5px;
+        }
+
+        /* Основной текст, описания, диалоги и журнал квестов */
+        .list-text, .card-subtitle, .shop-item-desc, .quest-desc, .dialogue-text, .dialogue-btn,
+        .log-entry, .class-card p, #story-text, .item-desc, .quest-info, .scrollable-content p {
+            font-family: 'EB Garamond', serif;
+        }
+
+        .icon-no-frame { width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); transform-origin: center; }
+
+        .ui-icon { 
+            width: 1.6em; height: 1.6em; vertical-align: middle; display: inline-block; 
+            margin: 0 4px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.8)); 
+        }
+
+        /* === АНИМАЦИИ === */
+        @keyframes breathBlood { 0% { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8); } 100% { box-shadow: 0 0 25px rgba(139, 0, 0, 0.8); } }
+        @keyframes breathGreen { 0% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 2px 5px rgba(0,0,0,0.8); } 100% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 0 15px rgba(0, 204, 0, 0.6); } }
+        @keyframes pulseSelected { 0% { box-shadow: 0 0 15px rgba(139, 0, 0, 0.5); } 100% { box-shadow: 0 0 25px rgba(139, 0, 0, 0.9); } }
+
+        .glint-btn { position: relative; overflow: hidden; }
+        .glint-btn::after {
+            content: ''; position: absolute; top: -50%; left: -150%; width: 50%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg); transition: 0.5s ease-in-out; pointer-events: none;
+        }
+        .glint-btn:hover::after { left: 150%; }
+
+        /* === ГЛАВНЫЙ КОНТЕЙНЕР С АТМОСФЕРНЫМ ФОНОМ === */
+        .hub-container { 
+            width: 100%; max-width: 430px; height: 100vh; max-height: 860px; margin: 0 auto; 
+            background: url('../img/bg_content.jpg') center top / cover no-repeat, #080b12 !important; 
+            border: none; 
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.95), 0 0 80px rgba(5, 10, 25, 0.8);
+            display: flex; flex-direction: column; overflow: hidden; position: relative; 
+        }
+
+        /* Боковые грани: обгоревшие страницы вместо орнамента (SVG-силуэт + угли). */
+        .hub-container::before, .hub-container::after {
+            content: ''; position: absolute; top: 0; bottom: 0; 
+            width: 16px; 
+            background-image: url('../img/hub_page_edge.svg');
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            opacity: 1; z-index: 100; pointer-events: none;
+            filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 3px rgba(255, 96, 18, 0.28)); 
+        }
+        .hub-container::before { left: 0; }
+        .hub-container::after { right: 0; transform: scaleX(-1); }
+
+        /* Живой слой поверх граней: пульс жара и летящие вверх искры. */
+        .hub-burn-fx {
+            position: absolute; inset: 0; z-index: 101; pointer-events: none; overflow: hidden;
+        }
+        .hub-burn-fx::before, .hub-burn-fx::after {
+            content: ''; position: absolute; top: 0; bottom: 0; width: 26px;
+            background-image:
+                linear-gradient(90deg, rgba(255, 100, 22, 0.08) 0%, rgba(255, 132, 38, 0.24) 45%, rgba(255, 78, 14, 0.12) 70%, rgba(255, 64, 0, 0) 100%),
+                url('../img/hub_page_embers.svg');
+            background-repeat: no-repeat, repeat-y;
+            background-size: 100% 100%, 100% 360px;
+            background-position: 0 0, 0 0;
+            opacity: 0.85;
+            will-change: opacity;
+            animation: hubBurnLive 9s linear infinite;
+        }
+        .hub-burn-fx::before { left: 0; }
+        .hub-burn-fx::after { right: 0; transform: scaleX(-1); }
+        @keyframes hubBurnLive {
+            0%   { background-position: 0 0, 0 0; opacity: 0.66; }
+            7%   { opacity: 0.95; }
+            14%  { opacity: 0.74; }
+            22%  { opacity: 1; }
+            31%  { opacity: 0.72; }
+            40%  { opacity: 0.9; }
+            49%  { opacity: 0.68; }
+            58%  { opacity: 0.98; }
+            67%  { opacity: 0.76; }
+            76%  { opacity: 0.93; }
+            86%  { opacity: 0.7; }
+            93%  { opacity: 0.88; }
+            100% { background-position: 0 0, 0 -360px; opacity: 0.66; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hub-burn-fx::before, .hub-burn-fx::after {
+                animation: none; opacity: 0.82; background-position: 0 0, 0 0;
+            }
+        }
+
+        /* === ВЕРХНЯЯ ПАНЕЛЬ РЕСУРСОВ === */
+        .hub-header { 
+            background: linear-gradient(180deg, rgba(10,14,24,0.4) 0%, rgba(5,7,12,0.98) 100%), url('../img/header_stars.jpg') center top / cover no-repeat;
+            position: relative; padding: 10px 0 20px 0; z-index: 30; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        }
+        .hub-header::after { display: none; }
+        /* Вводный эпизод «Сон»: ресурсная шапка и индикатор сохранения не нужны. */
+        body.intro-episode .hub-header,
+        body.intro-episode #save-indicator { display: none !important; }
+
+        .resource-bar-container { padding: 4px 24px 0 24px; display: flex; justify-content: center; }
+        
+        .resource-pill { 
+            display: flex; justify-content: center; align-items: center; 
+            padding: 10px 30px; gap: 32px; 
+            min-width: 65%; 
+            background-color: transparent;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: 100% 100%; 
+            border: none;
+            box-shadow: none;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.9)); 
+        }
+        .tube-wealth { background-image: url('../img/tube_wealth.png'); }
+        .tube-vitality { background-image: url('../img/tube_vitality.png'); }
+
+        .res-item { display: flex; align-items: center; color: #e0f7fa; font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 1.1rem; font-weight: 700; text-shadow: 1px 1px 2px #000; }
+
+        .gothic-divider-image {
+            position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 410px; height: 28px;
+            background-image: url('../img/divider_ornate.png');
+            background-position: center center; background-repeat: no-repeat; background-size: contain;
+            z-index: 50; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.95));
+        }
+
+        /* === СКРОЛЛ-ОБЛАСТЬ === */
+        .scrollable-content { 
+            flex: 1; overflow-y: auto; position: relative; 
+            padding: 12px 22px 10px 22px; 
+            z-index: 10;
+        }
+
+        /* === ИКОНКИ В КАРТОЧКАХ === */
+        .list-icon, .card-icon, .quest-icon, .shop-item-icon-wrapper { 
+            background: linear-gradient(180deg, #181e2b, #090b10) !important; 
+            border: 1px solid #2f384d !important; 
+            border-radius: 6px !important; 
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.8), 0 2px 5px rgba(0,0,0,0.6) !important; 
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+        .list-icon { width: 38px !important; height: 38px !important; min-width: 38px; margin-right: 12px; }
+        .card-icon { width: 52px !important; height: 52px !important; margin-right: 12px; }
+        .quest-icon { width: 52px !important; height: 52px !important; margin-right: 12px; flex-shrink: 0; }
+        .shop-item-icon-wrapper { width: 60px !important; height: 60px !important; margin-right: 12px; flex-shrink: 0; }
+
+        .card-icon img, .quest-icon img, .shop-item-icon-wrapper img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+        .list-icon .ui-icon, .list-icon img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+
+        .menu-list { display: flex; flex-direction: column; gap: 5px; padding-bottom: 15px; }
+
+        /* === 9-SLICE РАМКИ КНОПОК === */
+        .list-item { 
+            background: linear-gradient(180deg, rgba(20,25,38,0.85), rgba(9,12,20,0.92)); 
+            border: 12px solid transparent; 
+            border-image: url('../img/btn_frame.png') 28 stretch;
+            background-clip: padding-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.5); 
+            display: flex; align-items: center; padding: 4px 10px; cursor: pointer; 
+            transition: all 0.2s ease; 
+        }
+        .list-item:hover { 
+            background: linear-gradient(180deg, #25314d, #121829); 
+            filter: drop-shadow(0 0 8px rgba(0, 229, 179, 0.5)) brightness(1.2);
+            transform: translateX(3px); 
+        }
+        
+        .list-text { flex-grow: 1; color: #dbe4f0; font-size: 1.05rem; font-weight: 600; text-shadow: 1px 1px 1px #000; }
+        .list-status { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #88a3d6; font-size: 0.85rem; display: flex; align-items: center; gap: 5px; font-weight: bold; }
+        .status-dot { width: 7px; height: 7px; background-color: #00ff00; border-radius: 50%; box-shadow: 0 0 5px #00ff00; }
+
+        /* Карточки действий */
+        .cards-section { 
+            display: flex; flex-direction: column; gap: 8px; 
+            background: rgba(10, 14, 24, 0.6); 
+            border: 1px solid #1f273b; border-radius: 8px;
+            padding: 8px; margin-bottom: 10px;
+        }
+        .action-card { 
+            background: rgba(12, 16, 28, 0.9); 
+            border: 14px solid transparent; 
+            border-image: url('../img/btn_frame.png') 28 stretch;
+            background-clip: padding-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            display: flex; padding: 4px 8px; align-items: center; position: relative; 
+            cursor: pointer;
+        }
+        .locked-card { overflow: hidden; pointer-events: none; position: relative; } 
+        .locked-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; z-index: 10; }
+        .locked-badge { background: #4a0000; color: #ffcccc; border: 1px solid #8b0000; padding: 3px 10px; font-size: 0.75rem; font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-weight: bold; text-transform: uppercase; transform: rotate(-5deg); }
+        .card-info { flex-grow: 1; display: flex; flex-direction: column; }
+        .card-title { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.75rem; color: #7f95bf; margin-bottom: 2px; }
+        .card-subtitle { font-size: 0.95rem; color: #fff; font-weight: bold; margin-bottom: 4px; }
+        .btn-action { background: linear-gradient(180deg, #008800, #004400); border: 1px solid #00aa00; color: #fff; padding: 4px 14px; border-radius: 12px; font-size: 0.85rem; cursor: pointer; width: max-content; }
+        .arrow-right { position: absolute; right: 10px; color: #485c8a; font-size: 1.1rem; }
+
+        /* Квесты и Магазин */
+        .quest-card { 
+            display: flex; padding: 8px 12px; background: linear-gradient(180deg, rgba(21,32,59,0.85), rgba(9,13,26,0.92)); 
+            border: 14px solid transparent; 
+            border-image: url('../img/btn_frame.png') 28 stretch;
+            background-clip: padding-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            align-items: flex-start;
+        }
+        .quest-info { flex-grow: 1; display: flex; flex-direction: column; }
+        .quest-title { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #e0f7fa; font-size: 1.1rem; font-weight: bold; }
+        .quest-reward { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.9rem; color: #ffd700; margin-bottom: 6px;}
+        .btn-quest { padding: 6px 15px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-align: center; margin-top: 5px; transition: 0.2s; animation: breathGreen 2.5s infinite alternate;}
+        .btn-quest.disabled { background: #1a1a1a; border: 1px solid #333; color: #777; cursor: not-allowed; animation: none; box-shadow: none; }
+
+        .shop-header { background: linear-gradient(180deg, rgba(58,0,0,0.9), rgba(17,0,0,0.9)); padding: 12px; border-bottom: 2px solid #8b0000; text-align: center; color: #d4af37; font-size: 1.1rem; font-weight: bold; }
+        .shop-item-card { 
+            background: linear-gradient(180deg, rgba(21,27,43,0.85), rgba(10,14,28,0.92)); 
+            border: 14px solid transparent; 
+            border-image: url('../img/btn_frame.png') 28 stretch;
+            background-clip: padding-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            padding: 8px 12px; margin: 10px 15px; display: flex; align-items: center; gap: 15px; 
+        }
+        .shop-item-details { flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; }
+        .shop-item-title { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; color: #e0f7fa; font-size: 0.95rem; font-weight: bold; margin-bottom: 2px; }
+        .shop-item-desc { color: #88a3d6; font-size: 0.9rem; margin-bottom: 8px; line-height: 1.2; }
+        .shop-buy-btn { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; background: linear-gradient(180deg, #006600, #003300); border: 1px solid #00cc00; color: #fff; padding: 5px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; animation: breathGreen 2.5s infinite alternate; }
+        .shop-item-chance { color: #00cc00; font-size: 0.8rem; }
+
+        .char-header-block { background: linear-gradient(180deg, rgba(27,38,69,0.8), rgba(10,14,28,0.9)); padding: 15px; border-bottom: 2px solid #29385c; display: flex; align-items: center; gap: 15px; }
+        .char-avatar-frame { width: 70px; height: 70px; border-radius: 8px; border: 2px solid #5a6e9c; background-color: #000; display: flex; justify-content: center; align-items: center; font-size: 2rem; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
+        .char-title-block { flex: 1; }
+        .char-name { font-size: 1.3rem; font-weight: bold; color: #e0f7fa; text-shadow: 1px 1px 2px #000; margin-bottom: 4px;}
+        .char-class { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.95rem; color: #88a3d6; margin-bottom: 4px;}
+        .char-lvl { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.95rem; color: #fff; }
+        .char-stats-block { padding: 15px; background-color: rgba(10,14,28,0.8); font-size: 1rem; line-height: 1.6; border-bottom: 2px solid #29385c; }
+        .xp-bar-container { width: 100%; height: 6px; background: #000; border-radius: 3px; border: 1px solid #333; margin: 8px 0; overflow: hidden; }
+        .xp-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #009900, #00ffcc); transition: width 0.3s; }
+        .char-stat-row { margin-bottom: 5px; color: #ccc;}
+        .char-stat-val { color: #fff; font-weight: bold; }
+
+        /* === ЭКРАН БОЯ: СТЕКЛЯННЫЕ КОЛБЫ === */
+        .battle-entity-card {
+            flex-shrink: 0; 
+            background: linear-gradient(180deg, rgba(20,25,38,0.85), rgba(9,12,20,0.92)); 
+            border: 8px solid transparent; 
+            border-image: url('../img/btn_frame.png') 20 stretch;
+            background-clip: padding-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            padding: 5px 10px; margin: 5px 8px; 
+            display: flex; align-items: center; flex-wrap: wrap;
+        }
+        .battle-enemy-bg { background: linear-gradient(180deg, rgba(58,0,0,0.8), rgba(17,0,0,0.9)); }
+        #tab-battle > .shop-header { padding: 6px 10px; font-size: 1.05rem; }
+        #tab-battle .battle-entity-card > div:first-child { width: 44px !important; height: 44px !important; }
+        #battle-novariy-card .battle-bar-tube { margin-top: 2px; }
+        #battle-novariy-card > div:first-child { width: 40px !important; height: 40px !important; }
+        .intro-status-line { display: block; margin: 1px 0; }
+        .intro-status-line b { color: #fff; font-weight: bold; }
+
+        /* Вводный бой «Сон»: компактнее по вертикали, чтобы лог читался без прокрутки */
+        #tab-battle.intro-battle > .shop-header { padding: 3px 10px; font-size: 0.95rem; }
+        #tab-battle.intro-battle .battle-entity-card { border-width: 6px; padding: 3px 8px; margin: 3px 8px; }
+        #tab-battle.intro-battle .battle-entity-card > div:first-child { width: 36px !important; height: 36px !important; }
+        #tab-battle.intro-battle #battle-novariy-card > div:first-child { width: 34px !important; height: 34px !important; }
+        #tab-battle.intro-battle .battle-entity-card > div:nth-child(2) > div:first-child { margin-bottom: 2px !important; font-size: 0.9rem !important; line-height: 1.15; }
+        #tab-battle.intro-battle .battle-bar-tube { height: 18px; margin-top: 1px; }
+        #tab-battle.intro-battle .battle-bar-tube.small-tube { height: 12px; }
+        #tab-battle.intro-battle #intro-enemy-status,
+        #tab-battle.intro-battle #intro-player-status { margin-top: 3px !important; padding-top: 2px !important; font-size: 0.67rem; line-height: 1.2; }
+        #tab-battle.intro-battle .intro-status-line { display: inline-block; margin: 0 8px 1px 0; }
+        #tab-battle.intro-battle #battle-spells-container { margin: 0 10px 3px 10px !important; }
+        #tab-battle.intro-battle .battle-rune { padding: 4px 2px !important; }
+        #tab-battle.intro-battle .battle-rune > div:first-child { width: 32px !important; height: 32px !important; margin-bottom: 3px !important; }
+        #tab-battle.intro-battle .intro-rune-name { font-size: 0.68rem !important; line-height: 1.08 !important; min-height: 2.16em !important; }
+        #tab-battle.intro-battle .intro-rune-desc {
+            margin-top: 2px; padding: 0 2px; min-height: 2.25em;
+            display: flex; align-items: center; justify-content: center;
+            color: #d7e0f2; font-size: 0.58rem; line-height: 1.12; text-align: center;
+        }
+        #tab-battle.intro-battle .intro-rune-cost { margin-top: 2px !important; padding: 1px 0 !important; font-size: 0.63rem !important; }
+        #tab-battle.intro-battle .battle-mana-block { margin: 2px 15px 4px 15px !important; }
+        #tab-battle.intro-battle .battle-mana-block > div:first-child { margin-bottom: 1px !important; font-size: 0.76rem !important; line-height: 1.15; }
+        #tab-battle.intro-battle .battle-mana-block .battle-bar-tube { height: 16px; }
+        #tab-battle.intro-battle #battle-novariy-card .battle-bar-tube { margin-top: 1px; }
+        #tab-battle.intro-battle #battle-novariy-card > div:nth-child(2) > div:nth-child(3) { margin-top: 1px !important; line-height: 1.1; }
+        #tab-battle.intro-battle .battle-log-wrap { margin: 0 10px 6px 10px !important; }
+        
+        .battle-bar-tube {
+            position: relative; width: 100%; height: 22px; 
+            background: url('../img/tube_battle.png') center/100% 100% no-repeat;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.85));
+            margin-top: 2px;
+        }
+        .battle-bar-tube.small-tube {
+            height: 15px;
+        }
+
+        .battle-bar-channel {
+            position: absolute;
+            top: 22%; bottom: 22%;
+            left: 13%; right: 13%;
+            border-radius: 2px;
+            overflow: hidden;
+            display: flex; align-items: center;
+            background: rgba(0, 0, 0, 0.65);
+            box-shadow: inset 0 0 6px rgba(0,0,0,0.9);
+        }
+        
+        .battle-liquid {
+            height: 100%; border-radius: 2px; transition: width 0.25s ease-out;
+        }
+        
+        /* 3D СВЕТЯЩИЕСЯ ЭЛИКСИРЫ */
+        .fill-hp-enemy { 
+            background: linear-gradient(180deg, #ff9999 0%, #e60000 30%, #8b0000 75%, #4a0000 100%); 
+            box-shadow: 0 0 12px rgba(255, 50, 50, 0.8), inset 0 1px 2px rgba(255,255,255,0.7); 
+        }
+        .fill-hp-player { 
+            background: linear-gradient(180deg, #b3ffec 0%, #00e5a3 30%, #008f58 75%, #003d24 100%); 
+            box-shadow: 0 0 12px rgba(0, 229, 163, 0.8), inset 0 1px 2px rgba(255,255,255,0.7); 
+        }
+        .fill-mana-player { 
+            background: linear-gradient(180deg, #cceeff 0%, #00bfff 30%, #0055cc 75%, #002266 100%); 
+            box-shadow: 0 0 12px rgba(0, 191, 255, 0.8), inset 0 1px 2px rgba(255,255,255,0.7); 
+        }
+        .fill-fear { 
+            background: linear-gradient(180deg, #e6ccff 0%, #9933ff 30%, #4b0082 75%, #200038 100%); 
+            box-shadow: 0 0 12px rgba(153, 51, 255, 0.8), inset 0 1px 2px rgba(255,255,255,0.7); 
+        }
+        .fill-rage { 
+            background: linear-gradient(180deg, #ffe0b2 0%, #ff6600 30%, #cc2900 75%, #661400 100%); 
+            box-shadow: 0 0 10px rgba(255, 102, 0, 0.8), inset 0 1px 2px rgba(255,255,255,0.7); 
+        }
+        .fill-mana-enemy { 
+            background: linear-gradient(180deg, #ffccff 0%, #cc00cc 30%, #770077 75%, #330033 100%); 
+            box-shadow: 0 0 10px rgba(204, 0, 204, 0.8), inset 0 1px 2px rgba(255,255,255,0.7); 
+        }
+
+        /* === НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ === */
+        .bottom-nav { 
+            background: linear-gradient(180deg, rgba(14,17,26,0.98), rgba(5,6,10,0.98)); 
+            border-top: 1px solid #29344d; 
+            display: flex; justify-content: space-around; align-items: center; 
+            padding: 8px 12px 12px 12px; z-index: 30; 
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; width: 33%; }
+        .nav-icon { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #3c4b6e; display: flex; justify-content: center; align-items: center; overflow: hidden; background: #06080e; transition: 0.2s; }
+        .nav-icon img { width: 100%; height: 100%; object-fit: cover; transform: scale(2.1); filter: saturate(0.6); }
+        .nav-text { font-family: 'Kelly Slab', 'Cormorant Unicase', serif !important; font-size: 0.7rem; color: #5f74a1; text-transform: uppercase; font-weight: bold; }
+        .nav-item.active .nav-icon { border-color: #00e5b3; box-shadow: 0 0 12px rgba(0, 229, 179, 0.4); }
+        .nav-item.active .nav-icon img { filter: saturate(1.1); }
+        .nav-item.active .nav-text { color: #00e5b3; text-shadow: 0 0 5px rgba(0, 229, 179, 0.5); }
+
+        .tab-content { display: none; flex-direction: column; animation: fadeIn 0.25s ease-in-out; padding-bottom: 16px; }
+        .tab-content.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .sub-header { background: linear-gradient(180deg, rgba(20,26,40,0.95), rgba(8,10,16,0.95)); padding: 12px; border-bottom: 1px solid #2d3852; text-align: center; color: #e0f7fa; font-size: 1.1rem; font-weight: bold; }
+        .back-btn { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; background: #000; color: #88a3d6; border: 1px solid #3c4b6e; padding: 4px 12px; border-radius: 4px; cursor: pointer; margin: 8px 0; display: inline-block; font-size: 0.85rem; }
+        .custom-alert {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: linear-gradient(180deg, #1a1628 0%, #0c0f1a 100%);
+            border: 2px solid #6a5a2a; border-radius: 6px; padding: 24px 20px;
+            text-align: center; z-index: 100; display: none; flex-direction: column; gap: 15px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.95), inset 0 0 25px rgba(212,175,55,0.07);
+            outline: 1px solid rgba(212,175,55,0.22); outline-offset: -6px;
+        }
+        .custom-alert button {
+            font-family: 'Kelly Slab', 'Cormorant Unicase', serif;
+            background: linear-gradient(180deg, #4a3a1a, #241a08);
+            color: #f2dfae; border: 1px solid #b8963e;
+            padding: 8px 22px; border-radius: 4px; cursor: pointer;
+            letter-spacing: 1px; transition: 0.2s;
+        }
+        .custom-alert button:hover { border-color: #ffd700; box-shadow: 0 0 12px rgba(212,175,55,0.35); }
+
+        /* === ДИАЛОГОВАЯ ПАНЕЛЬ В СТИЛЕ HUD === */
+        .dialogue-box {
+            background: linear-gradient(180deg, rgba(26,22,43,0.97), rgba(10,14,26,0.98));
+            border-top: 2px solid #6a5a2a;
+            box-shadow: 0 -6px 25px rgba(0,0,0,0.85), inset 0 1px 0 rgba(212,175,55,0.18);
+            position: relative;
+        }
+        .dialogue-box::before {
+            content: ''; position: absolute; inset: 6px 8px; pointer-events: none;
+            border: 1px solid rgba(212,175,55,0.14); border-radius: 3px;
+        }
+        .dialogue-text { color: #ead9b0; }
+        .dialogue-btn {
+            background: linear-gradient(180deg, #2a2236, #141020);
+            border: 1px solid #6a5a2a; color: #f0e6c8;
+            box-shadow: inset 0 1px 0 rgba(212,175,55,0.12);
+        }
+        .dialogue-btn:hover { background: linear-gradient(180deg, #3a2f4a, #1c1630); border-color: #d4af37; box-shadow: 0 0 10px rgba(212,175,55,0.25); }
+        .dialogue-btn-continue { text-align: center; padding: 8px; letter-spacing: 4px; }
+        .dialogue-btn-continue img { width: 20px; height: 20px; vertical-align: middle; opacity: 0.9; filter: sepia(1) saturate(2) brightness(1.1); }
+        
+        .start-btn { padding: 12px 40px; font-size: 1.5rem; background: linear-gradient(135deg, #3a0000, #1a0000); color: #d4af37; border: 2px solid #5a0000; border-radius: 8px; cursor: pointer; }
+        
+        /* карточки классов: тёплый графит вместо холодного синего, бронзовая
+           обводка, per-class цвет подсветки через CSS-переменные */
+        .class-card { 
+            --cls-color: #c9a227;
+            --cls-glow: rgba(201,162,39,.32);
+            background: linear-gradient(180deg, rgba(28,23,20,.94), rgba(13,11,10,.95));
+            border: 1px solid rgba(160,130,70,.42);
+            border-radius: 4px;
+            box-shadow: 0 3px 8px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,220,150,.04);
+            padding: 9px 14px; cursor: pointer; transition: all .28s ease; 
+        }
+        .class-card[data-class="healer"] { --cls-color: #6fd08a; --cls-glow: rgba(60,190,100,.35); }
+        .class-card[data-class="annihilator"] { --cls-color: #ff9a3c; --cls-glow: rgba(255,110,30,.38); }
+        .class-card[data-class="tempter"] { --cls-color: #c08cff; --cls-glow: rgba(150,80,230,.38); }
+        .class-card[data-class="guardian"] { --cls-color: #7fc4ff; --cls-glow: rgba(70,150,240,.38); }
+        .class-card[data-class="druid"] { --cls-color: #b6d06a; --cls-glow: rgba(140,190,70,.35); }
+        .class-card:hover { 
+            transform: translateX(4px); 
+            border-color: var(--cls-color);
+            box-shadow: 0 0 0 1px var(--cls-color), 0 6px 16px rgba(0,0,0,.6), 0 0 18px var(--cls-glow), inset 0 0 18px var(--cls-glow);
+        }
+        .class-card.selected { 
+            border-color: var(--cls-color);
+            background: linear-gradient(180deg, rgba(42,33,26,.97), rgba(20,16,13,.97));
+            box-shadow: 0 0 0 1px var(--cls-color), 0 0 24px var(--cls-glow), inset 0 0 26px var(--cls-glow);
+            transform: translateX(8px);
+        }
+        .class-card.selected:hover { transform: translateX(8px); }
+        .class-card h3 { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; margin: 0 0 4px 0; color: #d4af37; font-size: 1.35rem; transition: color .3s;}
+        .class-card.selected h3 { color: var(--cls-color); }
+        .class-card p { margin: 0; color: #d6cdbf; font-size: .97rem; line-height: 1.45; }
+
+        /* === ЭКРАН ВЫБОРА КЛАССА В ФЕНТЕЗИ-СТИЛЕ (2026-11-20).
+            Слева — карточки, справа — панель с изображением класса.
+            Картинки подставляются по data-class карточки через :has()
+            (наведение) и .selected (выбор). Файлы картинок добавишь сам:
+              img/class_select_bg.webp   — фон экрана
+              img/class_healer.png      — Целитель
+              img/class_annihilator.png — Аннигилятор
+              img/class_tempter.png     — Искуситель
+              img/class_guardian.png    — Защитник
+              img/class_druid.png       — Друид
+            Пока файлов нет, остаётся декоративная заглушка — код не ломается. === */
+        #class-screen {
+            background: radial-gradient(ellipse 100% 90% at 50% 32%, rgba(45,30,16,.55) 0%, rgba(8,5,3,.9) 64%, #000 100%), url('../img/class_select_bg.webp') center / cover no-repeat !important;
+        }
+        .class-screen-inner {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(18px, 4vw, 56px);
+            width: min(94vw, 1080px);
+            /* фиксированная высота: контент не вылезает за вьюпорт */
+            height: 92vh;
+            max-height: 92vh;
+        }
+        .class-screen-left {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            flex: 1 1 430px;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+        }
+        #class-screen-title {
+            font-family: 'Kelly Slab', 'Cormorant Unicase', serif;
+            font-size: clamp(1.7rem, 3vw, 2.6rem);
+            background: linear-gradient(180deg, #fff0c4 0%, #d4af37 42%, #9a6f22 72%, #f0d79a 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 1px #000) drop-shadow(0 0 14px rgba(0, 0, 0, .9)) drop-shadow(0 0 22px rgba(212, 175, 55, .18));
+            letter-spacing: 1px;
+            margin: 0 0 12px;
+            text-align: left !important;
+        }
+        /* Тот же золотой разделитель, что и на главном меню */
+        #class-screen-title::before {
+            content: '';
+            display: block;
+            width: 110px;
+            height: 1px;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #d4af37, rgba(212, 175, 55, .08));
+            box-shadow: 0 0 6px rgba(212, 175, 55, .4);
+        }
+        /* Кнопка подтверждения в той же кованой золотой плашке */
+        #confirm-class-btn {
+            background: linear-gradient(180deg, rgba(58, 22, 18, .96), rgba(24, 9, 8, .97));
+            border-color: #d4af37;
+            color: #ffe6a8;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 222, 150, .35),
+                inset 0 0 18px rgba(212, 175, 55, .14),
+                0 0 16px rgba(212, 175, 55, .22),
+                0 5px 14px rgba(0, 0, 0, .7);
+        }
+        .class-screen-left .class-container {
+            width: 100%;
+            max-width: none;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            gap: 8px;
+            /* стилизованный скроллбар + мягкое затухание нижнего края */
+            scrollbar-width: thin;
+            scrollbar-color: #8a6a35 rgba(0,0,0,.25);
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 94%, transparent 100%);
+        }
+        .class-screen-left .class-container::-webkit-scrollbar { width: 7px; }
+        .class-screen-left .class-container::-webkit-scrollbar-track { background: rgba(0,0,0,.3); border-radius: 4px; }
+        .class-screen-left .class-container::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #b8914a, #6b4d22); border-radius: 4px; border: 1px solid #2a1f10; }
+        #confirm-class-btn {
+            align-self: center;
+            margin-top: 14px !important;
+            font-size: 1.3rem !important;
+            padding: 12px 44px !important;
+            letter-spacing: 1px;
+            color: #ffe9b0 !important;
+            background: linear-gradient(135deg, #7a2410, #3a0e08) !important;
+            border: 2px solid #c9a227 !important;
+            border-radius: 6px !important;
+            text-shadow: 0 0 10px rgba(255,170,60,.45);
+            box-shadow: 0 0 18px rgba(180,80,20,.35), inset 0 0 12px rgba(255,160,50,.12);
+        }
+        #confirm-class-btn:hover {
+            background: linear-gradient(135deg, #9a2f14, #4a1208) !important;
+            box-shadow: 0 0 28px rgba(255,140,40,.55), inset 0 0 16px rgba(255,180,70,.2);
+        }
+        /* панель изображения класса */
+        .class-preview {
+            position: relative;
+            flex: 0 1 420px;
+            aspect-ratio: 3 / 4;
+            max-height: 74vh;
+            overflow: hidden;
+            --glow: rgba(180,140,70,.28);
+            background: none;
+            box-shadow: none;
+        }
+        /* цветная подсветка за спиной персонажа и контактная тень под сапогами —
+           «вклеивают» спрайт в сцену. Цвет подсветки берётся из --glow, который
+           меняется под выбранный/наведённый класс ниже. */
+        .class-preview::before {
+            content: '';
+            position: absolute;
+            z-index: 0;
+            left: 50%; top: 52%;
+            width: 78%; height: 66%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(ellipse at 50% 50%, var(--glow) 0%, transparent 72%);
+            pointer-events: none;
+        }
+        .class-preview::after {
+            content: '';
+            position: absolute;
+            z-index: 3;
+            left: 50%; bottom: 7%;
+            width: 46%; height: 6%;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.75) 0%, transparent 72%);
+            pointer-events: none;
+        }
+        /* заглушка «Изображение класса» не нужна — при отсутствии наведения
+           панель остаётся прозрачной и сквозит фон экрана */
+        .class-preview-fallback { display: none; }
+        .class-art {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0;
+            background-position: center;
+            background-size: contain;
+            background-repeat: no-repeat;
+            transition: opacity .45s ease;
+            pointer-events: none;
+        }
+        .class-art-healer { background-image: url('../img/class_healer.png'); }
+        .class-art-annihilator { background-image: url('../img/class_annihilator.png'); }
+        .class-art-tempter { background-image: url('../img/class_tempter.png'); }
+        .class-art-guardian { background-image: url('../img/class_guardian.png'); }
+        .class-art-druid { background-image: url('../img/class_druid.png'); }
+        /* Пока курсор на любой карточке, гасим ВСЕ картинки — иначе выбранная
+           и наведённая накладываются друг на друга (у артов прозрачный фон). */
+        #class-screen:has(.class-card:hover) .class-art { opacity: 0; transition: none; }
+        /* …и сразу проявляем только ту, что под курсором */
+        #class-screen:has(.class-card[data-class="healer"]:hover) .class-art-healer,
+        #class-screen:has(.class-card[data-class="annihilator"]:hover) .class-art-annihilator,
+        #class-screen:has(.class-card[data-class="tempter"]:hover) .class-art-tempter,
+        #class-screen:has(.class-card[data-class="guardian"]:hover) .class-art-guardian,
+        #class-screen:has(.class-card[data-class="druid"]:hover) .class-art-druid { opacity: 1; }
+        /* подсветка за спиной в цвет класса (наведение) */
+        #class-screen:has(.class-card[data-class="healer"]:hover) .class-preview { --glow: rgba(60,190,100,.32); }
+        #class-screen:has(.class-card[data-class="annihilator"]:hover) .class-preview { --glow: rgba(255,110,30,.34); }
+        #class-screen:has(.class-card[data-class="tempter"]:hover) .class-preview { --glow: rgba(150,80,230,.34); }
+        #class-screen:has(.class-card[data-class="guardian"]:hover) .class-preview { --glow: rgba(70,150,240,.34); }
+        #class-screen:has(.class-card[data-class="druid"]:hover) .class-preview { --glow: rgba(140,190,70,.32); }
+        /* подсветка за спиной в цвет выбранного класса (без наведения) */
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="healer"].selected) .class-preview { --glow: rgba(60,190,100,.32); }
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="annihilator"].selected) .class-preview { --glow: rgba(255,110,30,.34); }
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="tempter"].selected) .class-preview { --glow: rgba(150,80,230,.34); }
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="guardian"].selected) .class-preview { --glow: rgba(70,150,240,.34); }
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="druid"].selected) .class-preview { --glow: rgba(140,190,70,.32); }
+        /* Без наведения показываем выбранную карточку */
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="healer"].selected) .class-art-healer,
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="annihilator"].selected) .class-art-annihilator,
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="tempter"].selected) .class-art-tempter,
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="guardian"].selected) .class-art-guardian,
+        #class-screen:not(:has(.class-card:hover)):has(.class-card[data-class="druid"].selected) .class-art-druid { opacity: 1; }
+        /* мобильная раскладка: картинка над карточками */
+        @media (max-width: 768px) {
+            .class-screen-inner { flex-direction: column; gap: 12px; width: 94vw; height: 96vh; max-height: 96vh; }
+            .class-screen-left { flex: 1 1 auto; width: 100%; }
+            .class-preview { flex: 0 0 auto; width: min(78vw, 260px); aspect-ratio: 3 / 3; max-height: 32vh; }
+            .class-screen-left .class-container { flex: 1 1 auto; max-height: none; }
+        }
+
+        #dialogue-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: flex-end; background-color: rgba(0, 0, 0, 0.7); z-index: 60; }
+        /* === СТАНДАРТ ДИАЛОГОВ: окно строго прижато к низу ЭКРАНА (fixed — без оглядки
+           на предков в DOM). Исключение — звонки через кристалл: у #dialogue-screen
+           ставится класс .crystal-call, и они остаются в прежнем потоке хаба. === */
+        #dialogue-screen:not(.crystal-call) { position: fixed; z-index: 100000; }
+        /* Бокс диалога — по ширине колонки хаба (430px), по центру экрана;
+           на низких экранах скроллится внутри, кнопки никогда не уходят за экран */
+        #dialogue-screen:not(.crystal-call) .dialogue-box { width: 100%; max-width: 430px; align-self: center; max-height: 70vh; overflow-y: auto; }
+        .dialogue-portrait { width: 110px; height: 110px; align-self: center; margin-bottom: -10px; z-index: 61; border: 2px solid #8b0000; border-radius: 8px; overflow: hidden; background: #000; }
+        .dialogue-portrait img { width: 100%; height: 100%; object-fit: cover; }
+        .dialogue-box { background: linear-gradient(180deg, #151021, #0a0e1c); border-top: 2px solid #3f3b63; padding: 20px 15px; min-height: 180px; display: flex; flex-direction: column; }
+        .dialogue-speaker { font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-weight: bold; color: #ff4d4d; font-size: 1.2rem; margin-bottom: 6px; }
+        .dialogue-text { color: #e0f7fa; font-size: 1.05rem; line-height: 1.4; flex-grow: 1; font-style: italic; }
+        .dialogue-options { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+        
+        .dialogue-btn { 
+            background: #182033; 
+            border: 6px solid transparent; 
+            border-image: url('../img/btn_frame.png') 12% stretch;
+            background-clip: padding-box;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5), inset 0 0 4px rgba(255,255,255,0.03);
+            color: #fff; padding: 10px; cursor: pointer; font-size: 1rem; 
+        }
+
+        .char-stat-row img,
+        .char-stats-block img {
+            width: 26px !important;
+            height: 26px !important;
+            min-width: 26px !important;
+            object-fit: contain !important;
+            vertical-align: middle !important;
+            margin-right: 8px !important;
+        }
+
+        .char-stat-row img[src*="health.png"],
+        .char-stat-row img[src*="armor.png"],
+        .char-stats-block img[src*="health.png"],
+        .char-stats-block img[src*="armor.png"] {
+            transform: scale(1.4) !important; 
+        }
+
+        /* === ПРОЛОГ/СЛАЙДЫ: КНИГА НА РЕАЛЬНЫХ АРТАХ — ГЕОМЕТРИЯ КНИГИ (2026-11-19 v2).
+           Обёртка #story-book повторяет пропорции арта (2560x1429): контент
+           и лист переворота позиционируются в её процентах и не зависят от
+           пропорций экрана. Зоны страниц — пиксельный замер арта: бумага
+           левой страницы x 10-46.6%, правой x 54.1-88.8%, по вертикали
+           y 7.3-81.2%, корешок ровно на x 50%. Разворот — img/book_open.png
+           (страницы, корешок, верёвка нарисованы в арте — поверх корешка
+           ничего не рисуем); сцена: чистый тёмный виньет без текстуры (пергамент-скролл убран по фидбеку).
+           Фаза интро: закрытая книга img/book_closed.png тем же боксом, что и
+           разворот — «раскрывается» (startPrologueCutscene) без скачка.
+           Контент: слева иллюстрация-гравюра с растворённым краем (маска,
+           без рамки), справа текст без подложки, с буквицей и разделителями
+           сверху/снизу. Лист переворота — бумажный прямоугольник [корешок →
+           край страницы] x [полоса бумаги]; бокс текста = бокс листа в покое,
+           поэтому сброс на 1070мс невидим. === */
+        #story-container {
+            /* книга с прозрачным фоном лежит на старом пергаментном свитке —
+               сам арт bg_parchment тёмный, сверху виньетка для глубины */
+            background: radial-gradient(ellipse 90% 80% at 50% 45%, rgba(20, 13, 7, 0.25) 0%, rgba(4, 2, 1, 0.78) 100%), url('../img/bg_parchment.jpg') center / cover no-repeat !important;
+        }
+        #story-book {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            aspect-ratio: 2560 / 1429;
+            width: min(96vw, calc(96vh * 2560 / 1429));
+            perspective: 2600px;
+        }
+        #book-open-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 1;
+            pointer-events: none;
+        }
+        #book-intro {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transform-origin: left center;
+            backface-visibility: hidden;
+            transition: opacity 0.5s ease, transform 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+            z-index: 6;
+            pointer-events: none;
+        }
+        /* обложка доворачивается за 90° и сама уходит (backface-visibility:hidden),
+           а разворот под ней проявляется ещё во время поворота — без «дырки»
+           и резкой подмены картинки в конце интро */
+        #book-intro.opening {
+            opacity: 1;
+            transform: rotateY(-100deg);
+        }
+        /* зона иллюстрации — на бумаге левой страницы (замер арта) */
+        #left-panel {
+            position: absolute;
+            left: 11.5%;
+            top: 9.5%;
+            width: 33.5%;
+            height: 68.5%;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            background: none !important;
+            padding: 0 !important;
+            transition: opacity 0.6s ease;
+            z-index: 2;
+        }
+        /* бокс текста правой страницы (= бокс листа в покое) */
+        #right-panel {
+            position: absolute;
+            left: 50%;
+            top: 7.3%;
+            width: 37.5%;
+            height: 73.9%;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            background: none !important;
+            padding: 0 !important;
+            transition: opacity 0.6s ease;
+            z-index: 2;
+        }
+        /* иллюстрация: края растворяются в бумагу (маска-градиент),
+           никаких рамок — гравюра «вплавлена» в страницу */
+        #story-image {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover !important;
+            /* картинка и текст должны появляться синхронно: длинная
+               transition: opacity 1s из style.css заставляла иллюстрацию
+               проявляться позже текста — укорачиваем до 0.25s */
+            transition: opacity 0.25s ease !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            filter: sepia(0.12) drop-shadow(0 8px 18px rgba(30, 16, 4, 0.28));
+            -webkit-mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 70%, transparent 100%);
+            mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 70%, transparent 100%);
+        }
+        /* ПЛАВНАЯ ШТОРКА (вместо хрупкого 3D-листа): новая иллюстрация лежит
+           слоем поверх старой и открывается от корешка (правый край левой
+           страницы) к внешнему краю через clip-path. Чистая 2D-анимация —
+           никаких backface-visibility / 3D-композинга, поэтому нет артефактов
+           «ножа» и пропадающей картинки на середине переворота. */
+        #story-image-next {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            filter: sepia(0.12) drop-shadow(0 8px 18px rgba(30, 16, 4, 0.28));
+            -webkit-mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 70%, transparent 100%);
+            mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 70%, transparent 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+        #story-image-next.revealing {
+            opacity: 1;
+            animation: pageSweep 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+            animation-delay: var(--leaf-delay, 0ms);
+        }
+        /* сгиб-тень: узкая мягкая полоса идёт вместе с краем шторки от корешка
+           к внешнему краю — читается как тень от поднимаемой страницы. */
+        #page-crease {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            width: 10%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            background: linear-gradient(90deg,
+                rgba(10, 6, 2, 0) 0%,
+                rgba(10, 6, 2, 0.42) 50%,
+                rgba(10, 6, 2, 0) 100%);
+        }
+        #story-book.book-turning #page-crease {
+            animation: creaseSweep 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+            animation-delay: var(--leaf-delay, 0ms);
+        }
+        @keyframes pageSweep {
+            from { clip-path: inset(0 0 0 100%); -webkit-clip-path: inset(0 0 0 100%); }
+            to   { clip-path: inset(0 0 0 0%); -webkit-clip-path: inset(0 0 0 0%); }
+        }
+        @keyframes creaseSweep {
+            0%   { left: 100%; opacity: 0; }
+            12%  { opacity: 0.85; }
+            88%  { opacity: 0.85; }
+            100% { left: 0%; opacity: 0; }
+        }
+        /* текст: чернила прямо на бумаге арта — БЕЗ подложки и рамок.
+           Блочный поток (::first-letter буквицы требует блока), по центру
+           его держит флекс родителя. Разделители сверху и снизу. */
+        #story-text, #leaf-text, #leaf-text-back {
+            color: #241a0e !important;
+            text-shadow: none !important;
+            font-family: 'EB Garamond', serif !important;
+            font-style: italic !important;
+            font-weight: 600 !important;
+            background: none !important;
+            border: none !important;
+            outline: none !important;
+            padding: 0 13% !important;
+            width: 100% !important;
+            margin: 0 !important;
+            text-align: center !important;
+            box-sizing: border-box !important;
+            font-size: clamp(1.15rem, 1.35vw, 2rem) !important;
+            line-height: 1.55 !important;
+        }
+        /* механика текста: текст живёт ТОЛЬКО на правой странице в #story-text.
+           Переворачивающийся лист с 520мс закрывает её чистым артом страницы
+           и уходит влево, открывая уже новый текст — поэтому его не нужно
+           гасить. На самом листе текста нет (leaf-text скрыт ниже): старая
+           вспышка «один текст разом на двух страницах» больше невозможна. */
+        #story-text {
+            transition: opacity 0.5s ease !important;
+        }
+        #story-text::before, #leaf-text::before, #leaf-text-back::before,
+        #story-text::after, #leaf-text::after, #leaf-text-back::after {
+            content: '';
+            display: block;
+            width: 62%;
+            height: 20px;
+            background: url('../img/divider_ornate.png') center / contain no-repeat;
+            opacity: 0.55;
+        }
+        #story-text::before, #leaf-text::before, #leaf-text-back::before {
+            margin: 0 auto 18px;
+        }
+        #story-text::after, #leaf-text::after, #leaf-text-back::after {
+            margin: 18px auto 0;
+        }
+        #story-text::first-letter, #leaf-text::first-letter, #leaf-text-back::first-letter {
+            font-size: 2em !important;
+            color: #7a5218 !important;
+        }
+        /* финальный разворот: крупная надпись, разделитель под ней шире */
+        .final-slide #story-text::after,
+        .final-slide #leaf-text::after {
+            width: 80%;
+            height: 34px;
+            margin: 20px auto 0;
+        }
+        .final-slide #story-text,
+        .final-slide #leaf-text {
+            font-size: 2.3rem !important;
+        }
+        /* надпись финального разворота проявляется постепенно */
+        @keyframes storyFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* финальная надпись в покое держится в #story-text (лист скрыт):
+           драм-пауза 850мс + переворот ~1.9с, затем постепенное проявление */
+        .final-slide #story-text { animation: storyFadeIn 1.1s ease 1.5s both; }
+        .final-slide #leaf-text { animation: storyFadeIn 1.1s ease 0.7s both; }
+        .final-slide #leaf-text-back { animation: storyFadeIn 1.1s ease 0.35s both; }
+        /* морг перед сменой сцены: два морга, сцена меняется под закрытыми веками */
+        #blink-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000000;
+            pointer-events: none;
+        }
+        .blink-lid {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 52%;
+            background: #000;
+        }
+        .blink-top { top: 0; animation: blinkTop 3.2s linear forwards; }
+        .blink-bottom { bottom: 0; animation: blinkBottom 3.2s linear forwards; }
+        @keyframes blinkTop {
+            0% { transform: translateY(-101%); }
+            10% { transform: translateY(0); }
+            22% { transform: translateY(-101%); }
+            38% { transform: translateY(0); }
+            58% { transform: translateY(0); }
+            95% { transform: translateY(-101%); }
+            100% { transform: translateY(-101%); }
+        }
+        @keyframes blinkBottom {
+            0% { transform: translateY(101%); }
+            10% { transform: translateY(0); }
+            22% { transform: translateY(101%); }
+            38% { transform: translateY(0); }
+            58% { transform: translateY(0); }
+            95% { transform: translateY(101%); }
+            100% { transform: translateY(101%); }
+        }
+        /* Текст на переворачивающемся листе НЕ показываем: лист — это чистая
+           бумажная страница арта, которая накрывает правую страницу и открывает
+           заново новый текст. Так исчезает дубль текста в середине разворота. */
+        #leaf-text, #leaf-text-back {
+            display: none !important;
+        }
+        /* подсказка «Нажмите чтобы продолжить» лежит внутри вращающегося листа
+           (.leaf-front) и отражается зеркально, когда лист проходит за 90°.
+           В покое лист скрыт (opacity:0), поэтому подсказка всё равно не видна —
+           убираем её полностью, чтобы она не наслаивалась на страницу при перевороте. */
+        #continue-hint {
+            display: none !important;
+        }
+        #skip-btn {
+            z-index: 60 !important;
+            color: #d8c9a3 !important;
+            border-color: #7a5c33 !important;
+        }
+        #skip-btn:hover {
+            color: #fff !important;
+            background-color: rgba(122, 92, 51, 0.25) !important;
+        }
+        /* двусторонний лист: бумажный прямоугольник [корешок → край правой
+           страницы] x [полоса бумаги]. Лицо = кроп правой страницы арта
+           (окно x[50..87.5]% y[7.3..81.2]%), изнанка = кроп левой
+           (окно x[12.5..50]%) — позиции/размеры через background-position.
+           В покое лист СКРЫТ (текст держит #story-text) — появляется только
+           на время переворота, поэтому мгновенный сброс на 1070мс невидим. */
+        #flip-leaf {
+            position: absolute;
+            left: 50%;
+            top: 7.3%;
+            width: 37.5% !important;
+            height: 73.9%;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            z-index: 50;
+            pointer-events: none;
+            opacity: 0 !important;
+            display: none !important;
+        }
+        .leaf-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* РАВНОМЕРНАЯ inset-тень по всем сторонам убрана: она делала
+               лист похожим на прямоугольную наклейку. Глубину даёт тень
+               в ключевых кадрах (падает на страницу под листом) плюс
+               градиент сгиба у корешка ниже. */
+        }
+        .leaf-front {
+            background: url('../img/book_open.png') 80% 28% / 266.67% 135.32% no-repeat;
+            flex-direction: column;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* сгиб у корешка: страница загибается в переплёт, поэтому у её
+           левого края (оси вращения) бумага темнее; к внешнему краю светлеет.
+           Лежит поверх кропа арта, но ПОД текстом. */
+        .leaf-front::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(90deg,
+                rgba(22, 12, 4, 0.55) 0%,
+                rgba(28, 16, 6, 0.28) 8%,
+                rgba(40, 26, 12, 0.08) 22%,
+                transparent 42%);
+        }
+        /* ТЕНЬ ОТ ЛИСТА НА НИЖЕЛЕЖАЩЕЙ СТРАНИЦЕ — главный признак живого
+           переворота. Этот слой НЕ вращается вместе с листом, поэтому тень
+           лежит в плоскости разворота (а не уходит на ребро на 90°).
+           Усиливается к середине дуги и сходит на нет к посадке страницы.
+           Задержка берётся из --leaf-delay, чтобы уважать драм-паузу финала. */
+        #left-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            background: linear-gradient(90deg,
+                rgba(10, 6, 2, 0) 0%,
+                rgba(10, 6, 2, 0.18) 40%,
+                rgba(10, 6, 2, 0.45) 78%,
+                rgba(10, 6, 2, 0.6) 100%);
+            opacity: 0;
+        }
+        #story-book.book-turning #left-panel::before {
+            animation: pageCastShadow 1.05s linear forwards;
+            animation-delay: var(--leaf-delay, 0ms);
+        }
+        @keyframes pageCastShadow {
+            0% { opacity: 0; }
+            45% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .leaf-back {
+            transform: rotateY(180deg);
+            /* изнанка — сплошная бумага (кроп левой страницы арта): лист должен
+               быть реальным листом, а не прозрачным «ножом», который на 90°
+               исчезает. Поверх бумаги лежит новая иллюстрация (#leaf-image-back),
+               которая и ложится на левую страницу при посадке. */
+            background: url('../img/book_open.png') 20% 28% / 266.67% 135.32% no-repeat;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* сгиб у корешка на изнанке: у оси вращения (правый край изнанки,
+           т.к. грань повёрнута на 180°) бумага темнее — зеркало .leaf-front::after */
+        .leaf-back::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(270deg,
+                rgba(22, 12, 4, 0.5) 0%,
+                rgba(28, 16, 6, 0.24) 9%,
+                rgba(40, 26, 12, 0.06) 24%,
+                transparent 44%);
+        }
+        /* изнанка листа несёт иллюстрацию СЛЕДУЮЩЕГО слайда: она переворачивается
+           вместе со страницей и ложится на левую сторону. Статичный #story-image
+           на время переворота скрыт, чтобы не было двух копий и «полоски».
+           При полном повороте -180°+180°=0 картинка смотрит нормально. */
+        #leaf-image-back {
+            position: absolute !important;
+            /* зона левой страницы в координатах листа: 33.5/37.5 = 89.33%
+               по ширине и 68.5/73.9 = 92.69% по высоте, отступ сверху
+               (9.5-7.3)/73.9 = 2.98% — чтобы сброс на 1070мс был невидим */
+            left: 0 !important;
+            top: 2.98% !important;
+            right: auto !important;
+            bottom: auto !important;
+            width: 89.33% !important;
+            height: 92.69% !important;
+            object-fit: cover !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            /* без drop-shadow: фильтр на вращающемся 3D-листе заставляет
+               браузер перерисовывать тень каждый кадр — отсюда ступор.
+               Глубина листу и так даёт inset-тень на .leaf-face. */
+            filter: sepia(0.12);
+            /* маска убрана: radial-gradient-mask на изнанке 3D-листа в Chromium
+               съедает всю картинку при повороте за 90° (leafback-тест). Гравюра
+               лежит на пергаменте листа — мягкий край ей HERE не нужен. */
+        }
+        #flip-leaf.leaf-turning {
+            opacity: 1 !important;
+            /*Continuous arc: the easing curves are declared ON the keyframes
+               (see @keyframes), so angular velocity stays continuous at the
+               50% seam instead of dropping to zero there. Linear at the
+               animation level only means "no extra per-segment curve".*/
+            animation: leafTurn 1.05s linear forwards;
+            will-change: transform, opacity;
+        }
+        /* дуга: лист приподнимается над корешком в середине переворота —
+           живой поворот страницы вместо резкого «ножа» вокруг корешка.
+           Старт кривой прежний быстрый — обмен контента на 520мс остаётся
+           скрытым за плоскостью листа; хвост мягче — мягкая посадка. */
+        @keyframes leafTurn {
+            0% {
+                transform: rotateY(0deg) translateZ(0px);
+                /* тени почти нет — лист лежит на странице */
+                box-shadow: 0 1px 2px rgba(12, 7, 2, 0);
+                /* ускорение: 0 → максимум скорости к середине дуги */
+                animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55);
+            }
+            50% {
+                transform: rotateY(-90deg) translateZ(26px);
+                /* лист стоит ребром и поднят над разворотом — тень от него
+                   максимальна и уходит влево, на открывающуюся страницу */
+                box-shadow: -34px 12px 46px rgba(10, 6, 2, 0.62);
+                /* замедление: максимум → 0; на стыке скорость НЕ падает,
+                   поэтому лист не замирает на ребре и не дёргается */
+                animation-timing-function: cubic-bezier(0.1, 0.45, 0.55, 1);
+            }
+            100% {
+                transform: rotateY(-180deg) translateZ(0px);
+                /* лист лёг на левую страницу — тень тонкая и мягкая */
+                box-shadow: -3px 3px 8px rgba(12, 7, 2, 0.22);
+            }
+        }
+        /* мобилка: разворот «в колонку» — верхняя половина бокса = левая
+           страница (окно x[10..46.9]% y[7.3..81.2]%), нижняя = правая
+           (окно x[53..89.9]%), обе зумятся в полосу бумаги. Переворот
+           вертикальный: нижний лист поднимается rotateX вокруг верха. */
+        @media (max-width: 768px) {
+            #story-book {
+                width: min(96vw, 42.9vh);
+                aspect-ratio: 1280 / 2866;
+            }
+            #book-open-layer {
+                opacity: 0 !important;
+                transition: none;
+            }
+            #story-book::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 50%;
+                z-index: 1;
+                background: url('../img/book_open.png') 16% 28% / 271% 135.32% no-repeat;
+            }
+            #story-book::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                height: 50%;
+                z-index: 1;
+                background: url('../img/book_open.png') 84% 28% / 271% 135.32% no-repeat;
+            }
+            #book-intro {
+                top: 0;
+                height: 50%;
+                object-fit: cover;
+            }
+            #left-panel {
+                left: 8%;
+                top: 2%;
+                width: 84%;
+                height: 45%;
+            }
+            #right-panel {
+                left: 0;
+                top: 50%;
+                width: 100%;
+                height: 50%;
+            }
+            #story-text, #leaf-text, #leaf-text-back {
+                padding: 0 11% !important;
+                font-size: 1.05rem !important;
+            }
+            .final-slide #story-text,
+            .final-slide #leaf-text {
+                font-size: 1.6rem !important;
+            }
+            #flip-leaf {
+                left: 0;
+                top: 50%;
+                width: 100% !important;
+                height: 50%;
+                transform-origin: top center;
+            }
+            .leaf-front {
+                background: url('../img/book_open.png') 84% 28% / 271% 135.32% no-repeat;
+            }
+            .leaf-back {
+                transform: rotateX(180deg);
+                background: url('../img/book_open.png') 16% 28% / 271% 135.32% no-repeat;
+            }
+            @keyframes leafTurn {
+                0% {
+                    transform: rotateX(0deg) translateZ(0px);
+                    box-shadow: 0 1px 2px rgba(12, 7, 2, 0);
+                    animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55);
+                }
+                50% {
+                    transform: rotateX(-90deg) translateZ(26px);
+                    box-shadow: 0 26px 44px rgba(10, 6, 2, 0.6);
+                    animation-timing-function: cubic-bezier(0.1, 0.45, 0.55, 1);
+                }
+                100% {
+                    transform: rotateX(-180deg) translateZ(0px);
+                    box-shadow: 0 3px 8px rgba(12, 7, 2, 0.22);
+                }
+            }
+        }
+
+/* === ФИКС «НАСЛОЕНИЙ» (2026-09-30): на широких карточках длинные строки
+   .card-subtitle/.card-title подлезали под абсолютную стрелку .arrow-right
+   (right: 10px) и обрезались рамкой карточки. Отступ справа держит текст
+   вне зоны стрелки; min-width: 0 позволяет флекс-элементу сжиматься. === */
+.action-card .card-info {
+    min-width: 0;
+    padding-right: 48px;
+}
+
+/* === ПИЛОТ ТЁПЛОЙ ПАЛИТРЫ ХАБА (2026-11-21): холодный синий карточек
+   главной вкладки переведён в тёплый графит/бронзу — в тон меню выбора
+   класса и пергаментно-деревянной сцене. Функциональные зелёные кнопки
+   (.btn-action/.btn-quest) и смысловые акценты не трогаем. === */
+.cards-section {
+    background: radial-gradient(circle at center, rgba(48,36,26,.5) 0%, rgba(18,14,11,.82) 100%) !important;
+    border-bottom: 2px solid #5a4526 !important;
+}
+.action-card {
+    background: rgba(20,16,13,.78) !important;
+    /* Тёплая рамка (img/btn_frame_warm.png) вместо плоской линии #6a5230:
+       пилот тёплой палитры 21.11 снёс border-image, из-за чего карточки
+       действий потеряли орнаментальную рамку, которая осталась у .list-item. */
+    border: 14px solid transparent;
+    border-image: url('../img/btn_frame_warm.png') 28 stretch;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 15px rgba(0,0,0,.85), inset 0 1px 0 rgba(200,165,100,.07) !important;
+}
+.card-icon { border-color: #6a5230 !important; }
+.card-title { color: #c9a227 !important; }
+.arrow-right { color: #8a6a35 !important; }
+
+/* === АКТ 3, ФИНАЛ: ливень с молниями в бою с Галдиком в безумии
+   (канон 06.10; фон — арт на #game-hub, периодические вспышки —
+   lightning-ambient; ::after дополнительно принимает разовый залп
+   «ожога безумия» через класс battle-lightning). === */
+.battle-rainstorm {
+    position: relative;
+    overflow: hidden;
+    background: #0c1018 !important;
+}
+/* CSS-дождь убран: капли рисует canvas (rain_fx.js) только по бокам от
+   центральной колонки. ::before скрыт, ::after остался для молний. */
+.battle-rainstorm::before {
+    display: none;
+}
+.battle-rainstorm::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    animation: lightning-ambient 7s linear infinite;
+}
+@keyframes lightning-ambient {
+    0%, 91%, 100% { background: rgba(230,240,255,0); }
+    92% { background: rgba(230,240,255,0.26); }
+    93% { background: rgba(230,240,255,0.02); }
+    94% { background: rgba(230,240,255,0.2); }
+    96% { background: rgba(230,240,255,0); }
+}
+.battle-rainstorm.battle-lightning::after {
+    animation: lightning-hit 0.75s ease-out 1;
+}
+@keyframes lightning-hit {
+    0% { background: rgba(255,255,255,0.85); }
+    100% { background: rgba(230,240,255,0); }
+}
+
+/* === BATTLE INTRO (прототип 24.11): фокус на иконке говорящего === */
+/* короткое двойное моргание в момент появления иконки (как в Undertale) */
+#battle-intro-overlay .bi-lid {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 51%;
+    background: #000;
+    z-index: 5;
+    pointer-events: none;
+}
+#battle-intro-overlay .bi-top { top: 0; animation: biBlinkTop 0.62s ease-in-out forwards; }
+#battle-intro-overlay .bi-bot { bottom: 0; animation: biBlinkBot 0.62s ease-in-out forwards; }
+@keyframes biBlinkTop {
+    0%   { transform: translateY(-101%); }
+    18%  { transform: translateY(0); }
+    36%  { transform: translateY(-101%); }
+    58%  { transform: translateY(0); }
+    100% { transform: translateY(-101%); }
+}
+@keyframes biBlinkBot {
+    0%   { transform: translateY(101%); }
+    18%  { transform: translateY(0); }
+    36%  { transform: translateY(101%); }
+    58%  { transform: translateY(0); }
+    100% { transform: translateY(101%); }
+}
+#battle-intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 150000;
+    background: #05070d; /* полная темнота — бой не просвечивает до приземления иконки */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    pointer-events: all;
+}
+#battle-intro-glow {
+    position: absolute;
+    width: 46vmin;
+    height: 46vmin;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(120,170,255,0.55) 0%, rgba(80,130,220,0.18) 45%, rgba(0,0,0,0) 72%);
+    filter: blur(6px);
+    opacity: 0;
+}
+#battle-intro-icon {
+    position: relative;
+    width: 22vmin;
+    height: 22vmin;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(180,210,255,0.8);
+    box-shadow: 0 0 40px rgba(120,170,255,0.5);
+    opacity: 0;
+    z-index: 2;
+}
+#battle-intro-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* === COMBAT FX (25.11) === */
+/* Плавная анимация полос HP/маны */
+.battle-liquid { transition: width 0.28s ease-out !important; }
+
+/* Тряска поля боя */
+@keyframes battleShakeLight {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-4px, 2px); }
+    50% { transform: translate(3px, -3px); }
+    75% { transform: translate(-2px, 1px); }
+}
+@keyframes battleShakeHeavy {
+    0%,100% { transform: translate(0,0); }
+    15% { transform: translate(-8px, 4px); }
+    30% { transform: translate(7px, -6px); }
+    45% { transform: translate(-6px, 5px); }
+    60% { transform: translate(5px, -4px); }
+    75% { transform: translate(-3px, 2px); }
+    90% { transform: translate(2px, -1px); }
+}
+.battle-shake-light { animation: battleShakeLight 0.24s ease-out; }
+.battle-shake-heavy { animation: battleShakeHeavy 0.42s ease-out; }
+
+/* Вспышка урона по краям (только внутри поля боя) */
+.battle-damage-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    box-shadow: inset 0 0 90px 20px rgba(255, 40, 40, 0.75);
+    opacity: 0;
+}
+@keyframes battleFlashOn {
+    0% { opacity: 0; }
+    18% { opacity: 1; }
+    100% { opacity: 0; }
+}
+.battle-damage-flash.battle-flash-on { animation: battleFlashOn 0.34s ease-out; }
+
+/* Всплывающие цифры урона */
+.battle-float-num {
+    position: absolute;
+    z-index: 12;
+    pointer-events: none;
+    font-family: 'Kelly Slab', 'Cormorant Unicase', serif;
+    font-weight: bold;
+    font-size: 1.5rem;
+    text-shadow: 0 0 8px rgba(0,0,0,0.95), 0 2px 2px #000;
+    transform: translate(-50%, 0);
+    animation: battleFloatUp 0.9s ease-out forwards;
+}
+.battle-float-num.float-enemy { color: #ffd24d; }
+.battle-float-num.float-player { color: #ff5b5b; }
+@keyframes battleFloatUp {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+    18% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+}
+
+/* Мозаичное «просыпание» экрана боя: сетка плиток растворяется волной */
+.battle-mosaic {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(12, 1fr);
+}
+.battle-mosaic-cell {
+    background: linear-gradient(135deg, #0a0e1c, #05070d);
+    box-shadow: inset 0 0 0 1px rgba(130,175,255,0.28), inset 0 0 14px rgba(90,140,240,0.12);
+    opacity: 1;
+    animation: mosaicDissolve 0.55s ease-out forwards;
+}
+@keyframes mosaicDissolve {
+    0% { opacity: 1; transform: scale(1); }
+    70% { opacity: 0.85; }
+    100% { opacity: 0; transform: scale(0.88); }
+}
+
+/* Виньетка по уровню HP: сжимается плавно, только поверх поля боя */
+.battle-hp-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    box-shadow: inset 0 0 30px 0 rgba(0,0,0,0);
+    transition: box-shadow 0.6s ease-out;
+}
+
+/* === ВИЗУАЛ 26.11 === */
+/* 1) Параллакс фона: лёгкое движение/масштаб при смене вкладки.
+   ВАЖНО: inline `filter: brightness(0.4)` в index.html перебивает обычный CSS —
+   поэтому все переопределения фильтра здесь идут с !important. */
+#global-bg {
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 0.9s cubic-bezier(.22,.61,.36,1), filter 0.45s ease !important;
+}
+body:has(#tab-domain.active) #global-bg { transform: scale(1.06) translateX(-1.2%); }
+body:has(#tab-battle.active) #global-bg { transform: scale(1.09); filter: brightness(0.32) !important; }
+body:has(#tab-main.active) #global-bg { transform: scale(1.02); }
+
+/* 4) Размытие фона под модалками/алертами. */
+body:has(#loot-alert[style*="display: flex"]) #global-bg,
+body:has(#dialogue-screen[style*="display: flex"]) #global-bg {
+    filter: brightness(0.28) blur(4px) !important;
+}
+
+/* 5) Каскадное появление карточек хаба. */
+#game-hub .action-card {
+    animation: cardStaggerIn 0.42s ease-out both;
+    animation-delay: calc(var(--card-i, 0) * 45ms);
+}
+@keyframes cardStaggerIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 10) Виньетка настроения для мрачных сюжетных сцен (затемнение по краям). */
+body.mood-dark #game-hub::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    box-shadow: inset 0 0 140px 50px rgba(0,0,0,0.72);
+    animation: moodDarkIn 0.8s ease-out both;
+}
+@keyframes moodDarkIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* === ВИЗУАЛ 26.11 (часть 2): проявление текста и дыхание портретов === */
+.story-text-reveal {
+    animation: storyTextReveal 0.85s ease-out both;
+}
+@keyframes storyTextReveal {
+    0% { opacity: 0; filter: blur(3px); transform: translateY(6px); }
+    35% { opacity: 0.85; filter: blur(1px); }
+    100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* Дыхание портрета в диалоге: лёгкое масштабирование + свечение,
+   когда персонаж «говорит» (портрет виден и не скрыт). */
+#dlg-portrait {
+    animation: portraitBreathe 3.6s ease-in-out infinite alternate;
+    transform-origin: center bottom;
+}
+@keyframes portraitBreathe {
+    0% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 4px rgba(212,175,55,0.12)); }
+    100% { transform: scale(1.018) translateY(-2px); filter: drop-shadow(0 0 10px rgba(212,175,55,0.28)); }
+}
+
+/* === ГРИМУАР ДЛЯ СЮЖЕТНЫХ ДИАЛОГОВ ===
+   Класс .dialogue-grimoire ставится hooks.js на #dialogue-screen при показе
+   сюжетной реплики и снимается при закрытии. HUD и бой остаются неоновыми. */
+#dialogue-screen.dialogue-grimoire:not(.crystal-call) {
+    background: radial-gradient(ellipse at center, rgba(26, 18, 10, 0.82) 0%, rgba(8, 6, 4, 0.92) 100%);
+}
+#dialogue-screen.dialogue-grimoire .dialogue-box {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-panel-bottom) 100%);
+    border: 1px solid var(--gm-gold-dark);
+    border-radius: 4px;
+    box-shadow: var(--gm-shadow-inset), 0 0 26px rgba(0, 0, 0, 0.65);
+}
+#dialogue-screen.dialogue-grimoire .dialogue-speaker {
+    color: var(--gm-gold);
+}
+#dialogue-screen.dialogue-grimoire .dialogue-text {
+    color: var(--gm-parchment);
+    font-style: normal;
+}
+#dialogue-screen.dialogue-grimoire .dialogue-btn {
+    background: linear-gradient(180deg, var(--gm-panel-hover-top) 0%, var(--gm-panel-hover-bottom) 100%);
+    border: 1px solid var(--gm-gold-dark);
+    color: var(--gm-gold-light);
+}
+#dialogue-screen.dialogue-grimoire .dialogue-btn:hover {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-panel-bottom) 100%);
+    border-color: var(--gm-gold);
+    color: var(--gm-parchment-light);
+}
+
+/* --- P2: журнал, атлас и магазин в общей системе токенов --- */
+#tab-quests .sub-header, #tab-atlas .sub-header, #tab-shop .shop-header {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-panel-bottom) 100%);
+    color: var(--gm-gold);
+    border-bottom-color: var(--gm-gold-dark);
+    font-family: 'Cormorant Unicase', Georgia, serif;
+    letter-spacing: 0.04em;
+}
+#tab-quests .back-btn, #tab-atlas .back-btn, #tab-shop .back-btn {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-panel-bottom) 100%);
+    border: 1px solid var(--gm-gold-dark);
+    color: var(--gm-parchment);
+}
+#tab-quests .back-btn:hover, #tab-atlas .back-btn:hover, #tab-shop .back-btn:hover {
+    background: linear-gradient(180deg, var(--gm-panel-hover-top) 0%, var(--gm-panel-hover-bottom) 100%);
+    border-color: var(--gm-gold);
+    color: var(--gm-parchment-light);
+}
+#tab-shop .shop-item-card {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-panel-bottom) 100%);
+    border-color: var(--gm-gold-dark);
+    box-shadow: var(--gm-shadow-inset);
+}
+#tab-shop .shop-item-card:hover {
+    border-color: var(--gm-gold);
+}
+
+/* === ПОЛИШ ВИЗУАЛА (релиз) ===
+   Один блок-слой всех точечных улучшений; удаляется целиком при откате. */
+
+/* 1) Кнопки главного меню: угловые ромбы без обрывочной внутренней рамки; блик не виден в покое */
+#main-menu-screen .menu-btn::after { border-color: transparent; }
+#main-menu-screen .menu-btn:hover:not(:disabled)::after { border-color: transparent; }
+.glint-btn::after { opacity: 0; }
+.glint-btn:hover::after { opacity: 1; }
+
+/* 2) Единый HUD-стиль для кнопок действий и шапок экранов */
+.btn-action {
+    background: linear-gradient(180deg, #4a3a1e, #241a0a);
+    border: 1px solid #b8963e; color: #f2dfae;
+    box-shadow: inset 0 1px 0 rgba(255,222,150,0.25), 0 2px 6px rgba(0,0,0,0.7);
+}
+.btn-action:hover {
+    background: linear-gradient(180deg, #5a4826, #2e2110);
+    border-color: #ffd700;
+    box-shadow: inset 0 1px 0 rgba(255,222,150,0.35), 0 0 10px rgba(212,175,55,0.25), 0 2px 6px rgba(0,0,0,0.7);
+}
+.shop-header {
+    background: linear-gradient(180deg, rgba(26,22,43,0.95), rgba(10,14,26,0.95));
+    border-bottom: 2px solid #6a5a2a; color: #d4af37;
+}
+.sub-header { border-bottom-color: #6a5a2a; color: #e8d9b0; }
+
+/* 3) Имя спикера в диалоге: золото вместо красного */
+.dialogue-speaker { color: #e8c56a; text-shadow: 0 0 8px rgba(212,175,55,0.25); }
+
+/* 4) Боевые полосы: бриллиантовые градиенты + глянец */
+.battle-liquid { position: relative; overflow: hidden; }
+.battle-liquid::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 45%, transparent 55%);
+}
+.fill-hp-enemy { background: linear-gradient(180deg, #ffb3b3 0%, #d81e3a 30%, #8a0f22 72%, #3d0610 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.5); }
+.fill-hp-player { background: linear-gradient(180deg, #a8f0d8 0%, #2fbf8f 30%, #0f7a56 72%, #053b28 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.5); }
+.fill-mana-player { background: linear-gradient(180deg, #bfe4ff 0%, #3aa8e0 30%, #1a5fb4 72%, #0a2a5c 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.5); }
+.fill-mana-enemy { background: linear-gradient(180deg, #f0c2f0 0%, #b02ea0 30%, #6d1562 72%, #2e0729 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.5); }
+.fill-rage { background: linear-gradient(180deg, #ffd9a8 0%, #e07020 30%, #a33f0e 72%, #4a1a04 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.5); }
+.fill-fear { background: linear-gradient(180deg, #dcc2f0 0%, #8a4bc4 30%, #52277e 72%, #1f0d33 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.5); }
+.battle-bar-channel { box-shadow: inset 0 0 6px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(212,175,55,0.18); }
+
+/* 5) Пустой лог боя: декоративный разделитель вместо пустоты */
+#battle-log:empty::before {
+    content: '✦ ✦ ✦'; display: block; text-align: center;
+    color: rgba(212,175,55,0.35); font-size: 0.8rem; letter-spacing: 8px; padding: 10px 0;
+}
+
+/* 6) Карточки хаба: подъём и золотое свечение при наведении */
+.action-card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.action-card:not(.locked-card):hover {
+    transform: translateY(-2px); border-color: #b8963e;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.8), 0 6px 16px rgba(0,0,0,0.6), 0 0 12px rgba(212,175,55,0.18);
+}
+
+/* 7) Катсцены-книга: гравюрные рамки вокруг иллюстрации и текста.
+   Двойная сепийная линейка + уголки-точки у картинки; у текста — табличка
+   с двойной рамкой. В полноэкранных слайдах (data.full) рамка картинки
+   отключается классом story-full, который ставит renderStorySlide. */
+#left-panel::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    border: 1px solid rgba(84, 58, 22, 0.55);
+    outline: 1px solid rgba(84, 58, 22, 0.28);
+    outline-offset: -6px;
+    background:
+        radial-gradient(circle, rgba(84,58,22,0.6) 0 1.5px, transparent 2.5px) 4px 4px / 10px 10px no-repeat,
+        radial-gradient(circle, rgba(84,58,22,0.6) 0 1.5px, transparent 2.5px) calc(100% - 4px) 4px / 10px 10px no-repeat,
+        radial-gradient(circle, rgba(84,58,22,0.6) 0 1.5px, transparent 2.5px) 4px calc(100% - 4px) / 10px 10px no-repeat,
+        radial-gradient(circle, rgba(84,58,22,0.6) 0 1.5px, transparent 2.5px) calc(100% - 4px) calc(100% - 4px) / 10px 10px no-repeat;
+    box-shadow: inset 0 0 34px rgba(46, 28, 8, 0.14);
+}
+#left-panel.story-full::after { display: none; }
+#story-text {
+    border: 1px solid rgba(84, 58, 22, 0.5) !important;
+    outline: 1px solid rgba(84, 58, 22, 0.25) !important;
+    outline-offset: -6px !important;
+    padding: 16px 13% !important;
+    box-shadow: inset 0 0 26px rgba(46, 28, 8, 0.1);
+}
+
+/* === КНИГА ИЗБАВИТЕЛЯ: профиль «Персонаж» ===
+   Фон img/bg_char_profile_book.webp (864×1152) уже содержит рамку, кольцо
+   аватара, полосу опыта и панель параметров. Элементы профиля раскладываются
+   поверх в процентах от геометрии страницы; font-size в cqw масштабируется
+   вместе с шириной книги. Логика и ID элементов не меняются. */
+.char-book {
+    position: relative;
+    /* Вылет за края колонки: тёмный обрез вокруг страницы (запечён в картинку)
+       уходит под обрезку панели, страница упирается в её рамку. */
+    width: calc(100% + 76px);
+    margin: -28px -38px 0;
+    flex: none; /* иначе flex-колонка сжимает книгу по высоте и ломает раскладку */
+    aspect-ratio: 864 / 1152;
+    background: url('../img/bg_char_profile_book.webp') center top / 100% 100% no-repeat;
+    container-type: inline-size;
+    font-family: 'EB Garamond', 'Kelly Slab', serif;
+    color: #cbb98a;
+}
+
+/* Блоки-обёртки не создают коробок: дети позиционируются от .char-book */
+.char-book .char-header-block,
+.char-book .char-stats-block,
+.char-book .char-title-block,
+.char-book #player-parameters-container { display: contents; }
+
+/* --- портрет в кольце --- */
+.char-book .char-avatar-frame {
+    position: absolute;
+    left: calc(23.28% - 7.45cqw); top: calc(21.35% - 7.45cqw);
+    width: 14.9cqw; height: auto; aspect-ratio: 1;
+    border: none; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #3a4a63, #0b0f16 72%);
+    box-shadow: inset 0 0 3cqw rgba(0,0,0,0.9), 0 0 2cqw rgba(63,214,196,0.15);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; z-index: 2; font-size: 7cqw;
+}
+/* видимый край круга: без него тёмный фон портрета сливается с отверстием кольца */
+.char-book .char-avatar-frame::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: inset 0 0 1.4cqw rgba(0,0,0,0.8), inset 0 0 0 1px rgba(201,162,60,0.4);
+    pointer-events: none;
+}
+
+/* --- имя, класс, уровень --- */
+.char-book .char-name {
+    position: absolute; left: 37.5%; top: 10.6%;
+    margin: 0; font-family: 'Cormorant Unicase', serif;
+    font-size: 5.6cqw; font-weight: 700; letter-spacing: 0.06em;
+    color: #ece2ca; max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 0 1.2cqw rgba(201,162,60,0.45), 1px 2px 3px #000;
+}
+.char-book .char-class {
+    position: absolute; left: 37.8%; top: 15.6%;
+    margin: 0; font-family: 'EB Garamond', serif; font-style: italic;
+    font-size: 3.2cqw; color: #93a6c4; max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.char-book .char-lvl {
+    position: absolute; left: 37.8%; top: 25.3%;
+    margin: 0; font-family: 'Cormorant Unicase', serif;
+    font-size: 3.4cqw; color: #cbb98a;
+}
+.char-book .char-lvl b { color: #f0e3bd; font-size: 4.2cqw; }
+
+/* --- опыт и полоса --- */
+.char-book .char-stats-block > div:first-of-type {
+    position: absolute; left: 12%; top: 38.3%;
+    margin: 0; font-size: 3.6cqw; color: #cbb98a;
+}
+.char-book .char-stat-val { color: #efe4c8; font-weight: 600; }
+.char-book .xp-bar-container {
+    position: absolute; left: 14%; top: 43.9%; width: 73%; height: 1.15%;
+    margin: 0; padding: 0; border: none; border-radius: 0;
+    background: transparent; overflow: hidden;
+}
+.char-book .xp-bar-fill {
+    height: 100%; border-radius: 0;
+    background: linear-gradient(90deg, #1f8a58, #43d9c4);
+    box-shadow: 0 0 1.4cqw rgba(67,217,196,0.75);
+    transition: width 0.3s;
+}
+
+/* --- щит --- */
+.char-book #char-stat-shield {
+    position: absolute; left: 12%; top: 47.5%;
+    margin: 0; font-size: 3.4cqw; color: #cbb98a; line-height: 1.15;
+}
+
+/* --- заголовок «Параметры» и панель --- */
+.char-book #player-parameters-container > div:first-child {
+    position: absolute; left: 0; right: 0; top: 64.3%;
+    margin: 0 !important; text-align: center;
+    font-family: 'Cormorant Unicase', serif !important;
+    font-size: 3.2cqw !important; font-weight: 700; letter-spacing: 0.06em;
+    color: #d8b85a !important;
+    text-shadow: 0 0 1cqw rgba(0,0,0,0.9);
+}
+.char-book #player-parameters-container > div:nth-child(2) {
+    position: absolute; left: 12%; top: 63.2%; width: 76%; height: 22.8%;
+    background: transparent !important; border-radius: 0 !important;
+    padding: 0 !important; font-size: 3.1cqw; line-height: 1.35;
+}
+.char-book #player-parameters-container img { display: none; }
+.char-book #player-parameters-container > div:nth-child(2) > div {
+    position: absolute; left: 15.4%; white-space: nowrap;
+}
+.char-book #player-parameters-container > div:nth-child(2) > div:nth-child(1) { top: 18%; }
+.char-book #player-parameters-container > div:nth-child(2) > div:nth-child(2) { top: 44%; }
+.char-book #player-parameters-container > div:nth-child(2) > div:nth-child(3) { top: 66%; }
+
+/* --- мировоззрение: на нижнем поле страницы, слева от арены --- */
+.char-book #char-morality-box {
+    position: absolute; left: 12%; top: 85.9%;
+    margin: 0 !important; font-size: 2.1cqw; line-height: 1.2;
+    display: flex; align-items: baseline; gap: 1.4cqw;
+}
+.char-book #char-morality-box > div:first-child {
+    display: inline; margin: 0 !important;
+    font-size: inherit !important; color: #9aa7bd !important;
+}
+.char-book #char-morality-box > div:nth-child(2) {
+    display: inline-flex; justify-content: flex-start !important; gap: 1.6cqw;
+    background: transparent !important; padding: 0 !important; border-radius: 0 !important;
+    font-size: inherit !important;
+}
+.char-book #char-morality-box img { display: none; }
+
+/* --- магический потенциал и щитовая магия: одна компактная строка --- */
+.char-book #char-magic-potentials {
+    position: absolute; right: 11.5%; top: 75.4%; width: 38%;
+    margin: 0 !important; padding: 0 !important; border: none !important;
+    font-size: 2.2cqw; color: #9fb0c6; text-align: right;
+}
+.char-book #char-magic-potentials > div:first-child { display: none; }
+.char-book #char-magic-potentials > div:nth-child(2) {
+    background: transparent !important; padding: 0 !important;
+    font-size: inherit !important; line-height: 1.35 !important;
+}
+.char-book #char-magic-potentials > div:nth-child(2) > div {
+    display: block; justify-content: flex-start !important; margin: 0 !important;
+}
+.char-book #char-magic-potentials small { font-size: 1.8cqw; }
+.char-book #char-magic-potentials .char-stat-val { margin-left: 0.6cqw; }
+.char-book #shield-skill-container {
+    position: absolute; left: 22%; top: 82.2%; width: 40%;
+    margin: 0 !important; padding: 0 !important;
+    background: transparent !important; border: none !important;
+    font-size: 2.1cqw !important; color: #9fb0c6; line-height: 1.3;
+    white-space: nowrap;
+}
+.char-book #shield-skill-container > div { display: inline; margin: 0 !important; font-size: inherit !important; }
+.char-book #shield-skill-container > div:first-child { color: #7fd6c8; }
+.char-book #shield-skill-container > div:first-child::after { content: ' · '; color: #55617a; }
+
+/* --- арена: пометка на нижнем поле страницы --- */
+.char-book #char-arena-row {
+    position: absolute; right: 12%; top: 85.9%;
+    margin: 0; text-align: right;
+    font-size: 2.2cqw; color: #8f9cb2;
+}
+
+/* === ВВОДНЫЙ ЭПИЗОД «Сон»: две кнопки навигации и урезанная вкладка «Персонаж» === */
+.bottom-nav.intro-nav .nav-item { width: 50%; }
+
+#intro-char-panel { display: none; flex-direction: column; }
+#tab-character.intro-char-mode > .char-book,
+#tab-character.intro-char-mode > #ch3-time-block,
+#tab-character.intro-char-mode > .menu-list { display: none !important; }
+#tab-character.intro-char-mode > #intro-char-panel { display: flex; }
+
+.intro-char-body { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 12px; }
+.intro-char-card {
+    background: linear-gradient(180deg, rgba(24,31,50,0.96), rgba(10,13,22,0.96));
+    border: 1px solid #33425f; border-radius: 8px;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
+    padding: 14px 16px;
+}
+.intro-char-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.intro-char-avatar {
+    width: 54px; height: 54px; flex: none; border-radius: 50%;
+    border: 2px solid #3c4b6e; background: #06080e; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 1.7rem;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.85);
+}
+.intro-char-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.intro-char-name {
+    font-family: 'Cormorant Unicase', 'Kelly Slab', serif;
+    font-size: 1.35rem; font-weight: 700; color: #ece2ca; line-height: 1.1;
+    text-shadow: 0 0 10px rgba(201,162,60,0.35), 1px 2px 3px #000;
+}
+.intro-char-role { font-family: 'EB Garamond', serif; font-style: italic; color: #93a6c4; font-size: 0.95rem; margin-top: 2px; }
+.intro-char-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.intro-char-stat {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(0,0,0,0.38); border: 1px solid #2a3550; border-radius: 5px;
+    padding: 7px 10px; font-size: 0.9rem; color: #b9c6da;
+}
+.intro-char-stat b { color: #ffd276; font-family: 'Kelly Slab', 'Cormorant Unicase', serif; font-size: 0.95rem; }
+.intro-upgrade-banner {
+    margin: 8px 12px 0; padding: 7px 10px; border-radius: 6px;
+    background: rgba(22, 58, 34, 0.92); border: 1px solid #59c47a;
+    color: #c9ffd8; font-size: 0.84rem; font-weight: 700; text-align: center;
+    box-shadow: 0 0 14px rgba(89, 196, 122, 0.28);
+    animation: introUpgradePulse 0.8s ease-out 1;
+}
+@keyframes introUpgradePulse {
+    0% { transform: scale(0.96); box-shadow: 0 0 0 rgba(89, 196, 122, 0); }
+    60% { transform: scale(1.02); box-shadow: 0 0 22px rgba(89, 196, 122, 0.55); }
+    100% { transform: scale(1); box-shadow: 0 0 14px rgba(89, 196, 122, 0.28); }
+}
+
+/* ============================================================
+   ЕДИНЫЙ ВИЗУАЛ: ТЁПЛЫЙ МЕТАЛЛ — ПАСС 1 (палитра + рамки + кнопки)
+   Дата: 2026-12-29.
+
+   Опирается на токены --gm-* из style.css. Ничего не переставляет и не
+   меняет разметку/логику: только оформление. Блок стоит последним и
+   переопределяет ранние слои theme-overrides.css:
+     • холодный синий/фиолетовый и неон (cyan/teal/чистый зелёный)
+       заменены на бронзу, состаренное золото, пергамент и приглушённые
+       смысловые цвета (сталь для маны/кристалла, трава для успеха);
+     • все рамки-9-slice переведены на btn_frame_warm.png;
+     • кнопки — единая латунная плашка, без бесконечного «дыхания» и
+       цветных свечений; hover — короткий и спокойный;
+     • инлайновые цвета из index.html (копилка) перебиты точечно !important.
+   ============================================================ */
+:root {
+    --ui-ink: #e9dcc2;
+    --ui-ink-dim: #c2b195;
+    --ui-ink-muted: #8f8069;
+    --ui-line: rgba(160, 130, 70, .36);
+    --ui-line-strong: #8b6914;
+    --ui-steel: #a8bfd3;
+    --ui-herb: #9cc46a;
+    --ui-ember: #dd8a70;
+    --ui-panel: linear-gradient(180deg, rgba(42, 32, 21, .94), rgba(18, 13, 9, .96));
+    --ui-panel-hover: linear-gradient(180deg, rgba(60, 45, 27, .96), rgba(28, 20, 13, .98));
+    --ui-btn-brass: linear-gradient(180deg, #4a3a1e, #241a0a);
+    --ui-btn-brass-hover: linear-gradient(180deg, #5c4928, #2e2110);
+    --ui-shadow-frame: 0 4px 10px rgba(0, 0, 0, .75);
+    --ui-ease: 160ms ease;
+}
+
+/* --- прокрутка и ползунки: бронза вместо неона --- */
+::-webkit-scrollbar { background-color: var(--gm-leather-deepest); }
+::-webkit-scrollbar-track { background: var(--gm-leather-deepest); border-left-color: #2b1d12; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6b5636, #2b1d12); border-color: #8b6914; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #8b6914, #4a3823); border-color: var(--gm-gold); }
+input[type=range] { accent-color: var(--gm-gold); }
+input[type=range]::-webkit-slider-thumb {
+    background: radial-gradient(circle at 35% 35%, #ffe9b0, #b8914a 55%, #6b4d22 100%);
+    border-color: #1a120a;
+    box-shadow: 0 0 8px rgba(212, 175, 55, .35), inset 0 0 4px rgba(0, 0, 0, .6);
+}
+input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(212, 175, 55, .5), inset 0 0 4px rgba(0, 0, 0, .6);
+}
+input[type=range]::-webkit-slider-runnable-track { background: var(--gm-leather-dark); border-color: #5c472c; }
+
+/* --- шапка хаба и ресурсы --- */
+.hub-header {
+    background: linear-gradient(180deg, rgba(16, 11, 7, .35) 0%, rgba(7, 5, 3, .98) 100%), url('../img/header_stars.jpg') center top / cover no-repeat;
+    border-bottom-color: transparent;
+}
+.res-item { color: var(--ui-ink); }
+.res-crystal { color: var(--ui-steel); }
+#ui-gold { color: var(--gm-gold-light); }
+#ui-crystal { color: var(--ui-steel); }
+#stat-hp-top { color: var(--ui-ember); }
+#stat-shield-top { color: var(--gm-crystal); }
+
+/* --- нижняя навигация: золото вместо бирюзового неона --- */
+.bottom-nav {
+    background: linear-gradient(180deg, rgba(24, 17, 11, .98), rgba(8, 6, 4, .98));
+    border-top: 1px solid #5a4526;
+}
+.nav-icon { border-color: #5c472c; background: #0c0906; }
+.nav-text { color: var(--gm-ochre-dim); }
+.nav-item:hover .nav-icon { border-color: var(--gm-ochre); }
+.nav-item.active .nav-icon { border-color: var(--gm-gold); box-shadow: 0 0 10px rgba(212, 175, 55, .32); }
+.nav-item.active .nav-icon img { filter: saturate(1.05) brightness(1.06); }
+.nav-item.active .nav-text { color: var(--gm-gold-light); text-shadow: 0 0 6px rgba(212, 175, 55, .28); }
+
+/* --- заголовки экранов и «Назад» --- */
+.sub-header, .shop-header {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-leather-dark) 100%);
+    border-bottom: 1px solid var(--gm-gold-dark);
+    color: var(--gm-gold);
+}
+.back-btn {
+    background: linear-gradient(180deg, var(--gm-panel-top) 0%, var(--gm-leather-dark) 100%);
+    border: 1px solid var(--gm-gold-dark);
+    color: var(--gm-parchment);
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .08), 0 2px 6px rgba(0, 0, 0, .55);
+    transition: background var(--ui-ease), border-color var(--ui-ease), color var(--ui-ease), box-shadow var(--ui-ease);
+}
+.back-btn:hover {
+    background: linear-gradient(180deg, var(--gm-panel-hover-top) 0%, var(--gm-panel-hover-bottom) 100%);
+    border-color: var(--gm-gold);
+    color: var(--gm-parchment-light);
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .12), 0 0 8px rgba(212, 175, 55, .22);
+}
+
+/* --- единая тёплая рамка карточек и списков --- */
+.list-item, .quest-card, .shop-item-card {
+    background: var(--ui-panel);
+    background-clip: padding-box;
+    border-image: url('../img/btn_frame_warm.png') 28 stretch;
+    box-shadow: var(--ui-shadow-frame);
+    transition: background var(--ui-ease), filter var(--ui-ease), transform var(--ui-ease), box-shadow var(--ui-ease);
+}
+.list-item:hover {
+    background: var(--ui-panel-hover);
+    background-clip: padding-box;
+    filter: brightness(1.08);
+    transform: translateX(3px);
+}
+.list-text { color: var(--ui-ink); }
+.list-status { color: var(--gm-ochre); }
+.status-dot { background-color: var(--gm-herb); box-shadow: 0 0 4px rgba(127, 166, 80, .5); }
+
+/* плитки иконок: тёмное дерево + бронзовая окантовка, без холодного синего */
+.list-icon, .card-icon, .quest-icon, .shop-item-icon-wrapper {
+    background: linear-gradient(180deg, #241b12, #0c0906) !important;
+    border-color: #6a5230 !important;
+    border-radius: 4px !important;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, .8), 0 2px 5px rgba(0, 0, 0, .55) !important;
+}
+
+/* --- задания и журнал --- */
+.quest-card { color: var(--ui-ink-dim); }
+.quest-title { color: var(--gm-parchment-light); }
+.quest-reward { color: var(--gm-gold-light); }
+#journal-panel .journal-section-title {
+    color: var(--gm-ochre);
+    border-bottom-color: var(--ui-line);
+    background: rgba(18, 13, 9, .6);
+}
+#journal-panel .journal-card { box-shadow: inset 3px 0 0 var(--gm-gold-dark), var(--ui-shadow-frame); }
+#journal-panel .journal-status { color: var(--ui-ink-dim); }
+#journal-panel .journal-empty { color: var(--ui-ink-muted); }
+
+/* --- магазин --- */
+.shop-item-title { color: var(--gm-parchment-light); }
+.shop-item-desc { color: var(--ui-ink-dim); }
+.shop-item-chance { color: var(--ui-herb); }
+
+/* --- кнопки: единая латунная плашка, без «дыхания» и неона --- */
+.btn-action, .btn-quest, .btn-quest.active, .btn-quest.active:hover,
+.shop-buy-btn, .equip-btn, .use-btn {
+    background: var(--ui-btn-brass);
+    border: 1px solid #a5843c;
+    color: #f2dfae;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .22), 0 2px 6px rgba(0, 0, 0, .7);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+    transition: background var(--ui-ease), border-color var(--ui-ease), box-shadow var(--ui-ease), color var(--ui-ease), transform var(--ui-ease);
+    animation: none;
+}
+.btn-action:hover, .btn-quest:hover, .btn-quest.active:hover,
+.shop-buy-btn:hover, .equip-btn:hover, .use-btn:hover {
+    background: var(--ui-btn-brass-hover);
+    border-color: var(--gm-gold);
+    color: var(--gm-parchment-light);
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .3), 0 0 8px rgba(212, 175, 55, .22), 0 2px 6px rgba(0, 0, 0, .7);
+}
+.btn-action:active, .btn-quest:active, .shop-buy-btn:active, .equip-btn:active, .use-btn:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .75);
+}
+.btn-quest.disabled, .btn-action:disabled, .shop-buy-btn:disabled, .equip-btn:disabled, .use-btn:disabled {
+    background: rgba(20, 16, 13, .55);
+    border-color: #3a2e1e;
+    color: #6f6049;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .6);
+    filter: grayscale(.5);
+    opacity: .6;
+    cursor: not-allowed;
+    animation: none;
+    transform: none;
+}
+
+/* --- всплывающие окна --- */
+.custom-alert {
+    background: linear-gradient(180deg, #2e2113 0%, #120d08 100%);
+    border: 2px solid #6a5a2a;
+    color: var(--gm-parchment);
+}
+.custom-alert button {
+    background: var(--ui-btn-brass);
+    border: 1px solid #a5843c;
+    color: #f2dfae;
+    border-radius: 3px;
+}
+.custom-alert button:hover {
+    background: var(--ui-btn-brass-hover);
+    border-color: var(--gm-gold);
+    color: var(--gm-parchment-light);
+    box-shadow: 0 0 10px rgba(212, 175, 55, .25);
+}
+.gothic-modal-frame {
+    background: linear-gradient(180deg, #2b1f13, #120d08);
+    border-color: var(--gm-gold-dark);
+    color: var(--gm-parchment);
+}
+
+/* --- диалоги HUD: тёплый гримуар вместо синего --- */
+.dialogue-box {
+    background: linear-gradient(180deg, var(--gm-leather) 0%, var(--gm-leather-deepest) 100%);
+    border-top: 2px solid var(--gm-gold-dark);
+    color: var(--ui-ink);
+    box-shadow: 0 -6px 25px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(212, 175, 55, .15);
+}
+.dialogue-text { color: var(--gm-parchment); }
+.dialogue-speaker { color: var(--gm-gold-light); text-shadow: 0 0 8px rgba(212, 175, 55, .22); }
+.dialogue-btn {
+    background: linear-gradient(180deg, rgba(42, 32, 21, .94), rgba(20, 15, 10, .96));
+    border: 1px solid #6b5636;
+    color: var(--gm-parchment-light);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .08);
+    transition: background var(--ui-ease), border-color var(--ui-ease), color var(--ui-ease), box-shadow var(--ui-ease);
+}
+.dialogue-btn:hover {
+    background: linear-gradient(180deg, #4a3823, #2e2113);
+    border-color: var(--gm-gold);
+    color: #fff5ea;
+    box-shadow: 0 0 10px rgba(212, 175, 55, .2);
+}
+.dialogue-portrait { border-color: var(--gm-gold-dark); border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .7); }
+
+/* --- инвентарь --- */
+.inv-section-title {
+    background: rgba(24, 18, 12, .85);
+    color: var(--gm-gold);
+    border-bottom-color: var(--ui-line);
+}
+.inv-item {
+    background: linear-gradient(180deg, rgba(34, 26, 18, .86), rgba(16, 12, 8, .92));
+    border-bottom-color: rgba(160, 130, 70, .22);
+    color: var(--ui-ink);
+}
+.inv-item-info { color: var(--ui-ink); }
+.inv-item-info small { color: var(--ui-ink-muted); }
+#inv-equipped-list { background: rgba(14, 10, 7, .55) !important; }
+
+/* --- копилка: инлайновый неон из index.html перебит точечно --- */
+.bank-input {
+    background: var(--gm-leather-dark);
+    border-color: var(--gm-gold-dark);
+    border-radius: 3px;
+    color: var(--gm-gold-light);
+}
+.bank-input::placeholder { color: var(--ui-ink-muted); }
+.bank-input:focus { border-color: var(--gm-gold); box-shadow: 0 0 10px rgba(212, 175, 55, .22); }
+#bank-balance { color: var(--gm-gold-light) !important; }
+#tab-bank .btn-quest { background: var(--ui-btn-brass) !important; border-color: #a5843c !important; transition: background var(--ui-ease), border-color var(--ui-ease), box-shadow var(--ui-ease), transform var(--ui-ease); }
+#tab-bank .btn-quest:hover { background: var(--ui-btn-brass-hover) !important; border-color: var(--gm-gold) !important; }
+/* разметку копилки/домена/магазина не трогаем: холодные инлайновые цвета
+   гасим селекторами по атрибуту style (если инлайн поменяют — правило
+   просто перестанет срабатывать, вёрстка не сломается) */
+#tab-bank [style*="#e0f7fa"], #tab-bank-info [style*="#e0f7fa"] { color: var(--ui-ink) !important; }
+#tab-bank [style*="#88a3d6"], #tab-bank-info [style*="#88a3d6"] { color: var(--ui-ink-dim) !important; }
+#tab-bank [style*="#00ffff"] { color: var(--gm-gold-light) !important; }
+#tab-bank a[style*="#88a3d6"] { color: var(--gm-ochre) !important; }
+#tab-bank a[style*="#88a3d6"]:hover { color: var(--gm-gold-light) !important; }
+#tab-bank-info [style*="#ff4d4d"] { color: var(--ui-ember) !important; }
+#tab-bank img[style*="drop-shadow"] { filter: drop-shadow(0 0 12px rgba(212, 175, 55, .35)) !important; }
+#tab-shop > div[style*="#00ffcc"] { color: var(--gm-gold-light) !important; }
+#domain-locked { color: var(--ui-ink-dim) !important; }
+#domain-locked h2 { color: var(--gm-gold); }
+
+/* --- книга заклинаний: инлайновая красная кнопка «Надеть» → латунь --- */
+button[onclick*="equipSpell"] {
+    background: var(--ui-btn-brass) !important;
+    border: 1px solid #a5843c !important;
+    color: #f2dfae !important;
+    border-radius: 3px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .22), 0 2px 6px rgba(0, 0, 0, .7);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+    transition: background var(--ui-ease), border-color var(--ui-ease), box-shadow var(--ui-ease), color var(--ui-ease);
+}
+button[onclick*="equipSpell"]:hover {
+    background: var(--ui-btn-brass-hover) !important;
+    border-color: var(--gm-gold) !important;
+    color: var(--gm-parchment-light) !important;
+    box-shadow: 0 0 8px rgba(212, 175, 55, .22), 0 2px 6px rgba(0, 0, 0, .7);
+}
+
+/* --- профиль нарисованной книги: опыт и пустой аватар в тёплой гамме --- */
+.char-book .xp-bar-fill {
+    background: linear-gradient(90deg, #8b6914, #e3c15a);
+    box-shadow: 0 0 1.4cqw rgba(212, 175, 55, .55);
+}
+.char-book .char-avatar-frame {
+    background: radial-gradient(circle at 50% 42%, #3a2c1c, #0b0806 72%);
+    box-shadow: inset 0 0 3cqw rgba(0, 0, 0, .9), 0 0 2cqw rgba(201, 162, 60, .15);
+}
+
+/* --- бой: тёплые карточки, приглушённые эликсиры --- */
+#tab-battle.tab-content { background: rgba(16, 12, 8, .92); }
+.battle-entity-card {
+    background: var(--ui-panel);
+    background-clip: padding-box;
+    border-image: url('../img/btn_frame_warm.png') 20 stretch;
+    color: var(--ui-ink);
+}
+.battle-enemy-bg { background: linear-gradient(180deg, rgba(56, 18, 12, .88), rgba(19, 8, 6, .94)); }
+.battle-rune {
+    background: linear-gradient(180deg, rgba(42, 31, 20, .92), rgba(17, 12, 8, .96));
+    border-color: var(--gm-gold-dark);
+    border-radius: 4px;
+    color: var(--ui-ink);
+}
+.battle-rune.glint-btn { border-color: var(--gm-gold-dark) !important; }
+.battle-rune:hover {
+    background: linear-gradient(180deg, #3f2f1c, #22170d);
+    border-color: var(--gm-gold) !important;
+    box-shadow: 0 0 10px rgba(212, 175, 55, .2);
+}
+.battle-rune:active {
+    background: linear-gradient(180deg, #2b2013, #1a120b);
+    border-color: var(--gm-gold) !important;
+}
+.fill-hp-enemy {
+    background: linear-gradient(180deg, #f0b7ad 0%, #bf3a36 30%, #7a1918 72%, #330a0a 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+.fill-hp-player {
+    background: linear-gradient(180deg, #d2e6b8 0%, #86a861 30%, #4e6d38 72%, #223218 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+.fill-mana-player {
+    background: linear-gradient(180deg, #d9e7f1 0%, #7da2c0 30%, #3f6684 72%, #193144 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+.fill-mana-enemy {
+    background: linear-gradient(180deg, #e2c7e6 0%, #98509e 30%, #5c2361 72%, #260c2b 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+.fill-rage {
+    background: linear-gradient(180deg, #f0cfa8 0%, #c86b2e 30%, #8a3c14 72%, #3d1706 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+.fill-fear {
+    background: linear-gradient(180deg, #cdbcd9 0%, #73528c 30%, #452e56 72%, #1c1126 100%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+#battle-log {
+    background: linear-gradient(180deg, #14100b, #090705);
+    border-color: rgba(160, 130, 70, .28);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, .9);
+    scrollbar-color: #4a3823 #090705;
+}
+#battle-log::-webkit-scrollbar-track { background: #090705; }
+#battle-log::-webkit-scrollbar-thumb { background-color: #4a3823; }
+.log-entry {
+    color: var(--ui-ink-dim);
+    border-bottom-color: rgba(160, 130, 70, .22);
+}
+/* подпись «МАНА:» красим на самом span, без !important: сюжетная сцена
+   НекрозаРяда ставит инлайновый фиолетовый — он останется главнее */
+#mana-label-text { color: var(--gm-gold-light); }
+
+/* ============================================================
+   ЕДИНЫЙ ВИЗУАЛ: ТЁПЛЫЙ МЕТАЛЛ — ПАСС 2 (холодные остатки, CSS only)
+   Дата: 2026-12-29.
+
+   • разделитель шапки подкрашен в бронзу, боковые грани хаба — обгоревшие страницы;
+   • добиты синие/бирюзовые остатки книги персонажа и вводной панели;
+   • снят зелёный пульс баннера улучшения и блик glint-btn;
+   • фиолетовый «Амулет Бесстрашия» в магазине — в общей палитре.
+   Разметка и JS не тронуты; инлайновые цвета гасим по атрибуту style.
+   ============================================================ */
+.gothic-divider-image {
+    filter: sepia(.85) saturate(1.35) hue-rotate(-18deg) brightness(1.08) drop-shadow(0 4px 6px rgba(0, 0, 0, .95));
+}
+
+/* --- книга персонажа: синие подписи → пергамент/сталь/охра --- */
+.char-book .char-class { color: #cbb98a; }
+.char-book #char-magic-potentials { color: var(--ui-ink-dim); }
+.char-book #char-magic-potentials small { color: var(--ui-ink-muted) !important; }
+.char-book #char-magic-potentials [style*="#8fc7e8"] { color: var(--ui-steel) !important; }
+.char-book #char-magic-potentials [style*="#7ed6b8"] { color: var(--ui-herb) !important; }
+.char-book #char-magic-potentials [style*="#88a3d6"] { color: var(--ui-ink-muted) !important; }
+.char-book #shield-skill-container { color: var(--ui-ink-dim); }
+.char-book #shield-skill-container > div:first-child { color: var(--gm-gold); }
+.char-book #shield-skill-container > div:first-child::after { color: var(--gm-ochre-dim); }
+.char-book #char-morality-box > div:first-child { color: var(--gm-ochre); }
+.char-book #char-morality-box [style*="#00ffcc"] { color: var(--gm-gold-light) !important; }
+.char-book #char-morality-box [style*="#ff4d4d"] { color: var(--ui-ember) !important; }
+.char-book #char-arena-row { color: var(--ui-ink-muted); }
+
+/* --- вводная панель персонажа: синие рамки/подписи → дерево и бронза --- */
+.intro-char-card {
+    background: var(--ui-panel);
+    border: 1px solid #5c472c;
+    border-radius: 6px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, .55), 0 3px 9px rgba(0, 0, 0, .55);
+}
+.intro-char-avatar {
+    border-color: #6a5230;
+    background: radial-gradient(circle at 50% 42%, #3a2c1c, #0b0806 72%);
+}
+.intro-char-role { color: var(--gm-ochre); }
+.intro-char-stat {
+    background: rgba(0, 0, 0, .34);
+    border-color: #4a3a22;
+    color: var(--ui-ink-dim);
+}
+.intro-upgrade-banner {
+    background: linear-gradient(180deg, rgba(58, 45, 25, .95), rgba(28, 20, 12, .97));
+    border: 1px solid var(--gm-gold-dark);
+    color: var(--gm-gold-light);
+    box-shadow: 0 0 10px rgba(212, 175, 55, .18);
+    animation: none;
+}
+
+/* --- анимации-остатки --- */
+.glint-btn::after { display: none !important; }
+@keyframes pulseSelected { from, to { box-shadow: 0 4px 15px rgba(0, 0, 0, .8); } }
+
+/* --- «Амулет Бесстрашия»: фиолетовый инлайн → латунь --- */
+#shop-fear-item {
+    border-color: #6a5230 !important;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, .55), var(--ui-shadow-frame) !important;
+}
+#shop-fear-item .shop-item-title { color: var(--gm-gold-light) !important; }
+#shop-fear-item .shop-buy-btn {
+    background: var(--ui-btn-brass) !important;
+    border-color: #a5843c !important;
+    color: #f2dfae !important;
+}
+#shop-fear-item .shop-buy-btn:hover {
+    background: var(--ui-btn-brass-hover) !important;
+    border-color: var(--gm-gold) !important;
+    color: var(--gm-parchment-light) !important;
+}
+
+/* --- подписи без обрезания многоточием (inline-стили из JS перебиваем !important) --- */
+/* Руны боя: названия заклинаний переносятся на 2 строки (включая шаблоны en.js). */
+#battle-spells-container .battle-rune > div:nth-child(2) {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+/* Зелья в бою (magic.js: buildBattlePotionsHtml) — имя не зажато в 96px. */
+#battle-potions-container .battle-rune { max-width: 100%; }
+#battle-potions-container .battle-rune > div:nth-child(2) > div:first-child {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+/* Слоты активных заклинаний во вкладке «Магия» (magic.js: renderMagic). */
+#magic-list div[style*="text-overflow"] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+/* Имена в выборе личного аватара (ui_core.js: openAvatarSelector). */
+#avatar-selector-modal { box-sizing: border-box; }
+.avatar-select-option img { transform: none !important; }
+.avatar-select-option > div:last-child {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+/* Имя и класс в «Книге Избавителя»: без многоточия, заголовок растёт вниз. */
+.char-book .char-title-block {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: 37.5%;
+    top: 10.6%;
+    width: 55%;
+}
+.char-book .char-name,
+.char-book .char-class {
+    position: static;
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
+.char-book .char-lvl {
+    position: static;
+    margin-top: 9.1cqw;
+}
+
+/* ============================================================
+   ЕДИНЫЙ ВИЗУАЛ: ТЁПЛЫЙ МЕТАЛЛ — ПАСС 3 (свет граней + иерархия карточек)
+   Дата: 2026-12-31.
+
+   • тёплый свет от обгоревших граней уходит внутрь контента, по краям —
+     мягкая виньетка для глубины (текст не задевает: градиент гаснет до 11%);
+   • парадная рамка остаётся у карточек-действий (с кнопкой/кликабельных),
+     информационные и заблокированные карточки получают тонкую бронзовую
+     обводку; списки, журнал и магазин — тоже тонкая бронза вместо 9-slice;
+   • добиты холодные инлайновые цвета: синие/фиолетовые/бирюзовые кнопки,
+     разделитель шапки, иконки навигации, бой, настройки, атлас, модалка.
+   Разметка и JS не тронуты; инлайновые цвета гасим точечно !important.
+   ============================================================ */
+
+/* --- 1. Свет граней внутрь хаба --- */
+.hub-burn-fx {
+    background:
+        linear-gradient(90deg,
+            rgba(255, 112, 26, .20) 0%,
+            rgba(255, 104, 22, .11) 2.5%,
+            rgba(255, 96, 18, .045) 6%,
+            rgba(255, 96, 18, 0) 11%,
+            rgba(0, 0, 0, 0) 89%,
+            rgba(255, 96, 18, .045) 94%,
+            rgba(255, 104, 22, .11) 97.5%,
+            rgba(255, 112, 26, .20) 100%),
+        radial-gradient(ellipse 88% 72% at 50% 46%,
+            rgba(0, 0, 0, 0) 60%,
+            rgba(5, 3, 0, .12) 88%,
+            rgba(5, 3, 0, .20) 100%);
+}
+
+/* --- 2. Тёплые иконки и орнаменты --- */
+.gothic-divider-image {
+    filter: sepia(1) saturate(2.4) hue-rotate(-12deg) brightness(.95) contrast(1.08) drop-shadow(0 4px 6px rgba(0, 0, 0, .95));
+    opacity: .85;
+}
+.nav-icon img { filter: saturate(.72) sepia(.35) hue-rotate(-10deg) brightness(.94); }
+.nav-item.active .nav-icon img { filter: saturate(1.02) sepia(.38) hue-rotate(-10deg) brightness(1.06); }
+.arrow-right img {
+    filter: sepia(.5) saturate(1.1) brightness(1.25) hue-rotate(-8deg);
+    opacity: .88;
+    border-radius: 4px;
+}
+
+/* --- 3. Кнопки с холодными инлайновыми градиентами → латунь --- */
+.btn-action:is([style*="#2b3a5c"], [style*="#1a2b4a"], [style*="#241a38"], [style*="#2b1a4a"], [style*="#4b0082"], [style*="#880088"], [style*="#005566"], [style*="#24324f"]) {
+    background: var(--ui-btn-brass) !important;
+    border-color: #a5843c !important;
+    color: #f2dfae !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .22), 0 2px 6px rgba(0, 0, 0, .7) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9) !important;
+}
+.btn-action:is([style*="#2b3a5c"], [style*="#1a2b4a"], [style*="#241a38"], [style*="#2b1a4a"], [style*="#4b0082"], [style*="#880088"], [style*="#005566"], [style*="#24324f"]):hover {
+    background: var(--ui-btn-brass-hover) !important;
+    border-color: var(--gm-gold) !important;
+    color: var(--gm-parchment-light) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .3), 0 0 8px rgba(212, 175, 55, .22), 0 2px 6px rgba(0, 0, 0, .7) !important;
+}
+/* статусные плашки (курсор default / недоступная кнопка) — не кнопка, а тихая табличка */
+.btn-action[style*="cursor: default"],
+.btn-action[style*="rgba(20,24,34"] {
+    background: rgba(20, 15, 10, .62) !important;
+    border-color: #6a5230 !important;
+    color: var(--gm-ochre) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .06), inset 0 2px 4px rgba(0, 0, 0, .45) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .8) !important;
+    pointer-events: none;
+}
+.btn-quest[style] {
+    background: var(--ui-btn-brass) !important;
+    border-color: #a5843c !important;
+    color: #f2dfae !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .22), 0 2px 6px rgba(0, 0, 0, .7) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9) !important;
+}
+.btn-quest[style]:hover {
+    background: var(--ui-btn-brass-hover) !important;
+    border-color: var(--gm-gold) !important;
+    color: var(--gm-parchment-light) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .3), 0 0 8px rgba(212, 175, 55, .22), 0 2px 6px rgba(0, 0, 0, .7) !important;
+}
+.btn-quest.disabled[style],
+.btn-quest[style]:disabled {
+    background: rgba(20, 16, 13, .55) !important;
+    border-color: #3a2e1e !important;
+    color: #6f6049 !important;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .6) !important;
+}
+.shop-buy-btn[style] {
+    background: var(--ui-btn-brass) !important;
+    border-color: #a5843c !important;
+    color: #f2dfae !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .22), 0 2px 6px rgba(0, 0, 0, .7) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9) !important;
+}
+.shop-buy-btn[style]:hover {
+    background: var(--ui-btn-brass-hover) !important;
+    border-color: var(--gm-gold) !important;
+    color: var(--gm-parchment-light) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .3), 0 0 8px rgba(212, 175, 55, .22), 0 2px 6px rgba(0, 0, 0, .7) !important;
+}
+
+/* --- 4. Иерархия карточек: действия — парадная рамка, остальное — тонкая бронза --- */
+.action-card:not(:has(.btn-action[onclick])):not([onclick]) {
+    border: 1px solid #5c472c !important;
+    border-image: none !important;
+    border-radius: 6px;
+    padding: 17px 21px !important;
+    background: linear-gradient(180deg, rgba(32, 24, 16, .88), rgba(15, 11, 7, .95)) !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 222, 150, .07), inset 0 0 12px rgba(0, 0, 0, .5) !important;
+}
+.action-card:not(:has(.btn-action[onclick])):not([onclick]) .arrow-right { right: 23px; }
+.action-card.locked-card { border-color: #3f3224 !important; }
+.action-card:not(:has(.btn-action[onclick])):not([onclick]):hover {
+    transform: none;
+    border-color: #7d6540 !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 222, 150, .1), inset 0 0 12px rgba(0, 0, 0, .5) !important;
+}
+.action-card:is(:has(.btn-action[onclick]), [onclick]):not(.locked-card):hover {
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 222, 150, .14), 0 6px 16px rgba(0, 0, 0, .6), 0 0 12px rgba(212, 175, 55, .18) !important;
+}
+
+/* списки, журнал и магазин: тонкая бронзовая обводка вместо тяжёлого 9-slice */
+.list-item, .quest-card, .shop-item-card {
+    border-width: 1px;
+    border-style: solid;
+    border-image: none;
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgba(30, 23, 16, .88), rgba(14, 10, 7, .94)) !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 222, 150, .06) !important;
+    transition: background var(--ui-ease), border-color var(--ui-ease), box-shadow var(--ui-ease), transform var(--ui-ease), filter var(--ui-ease);
+}
+.list-item, .shop-item-card { border-color: #6b5636 !important; }
+.quest-card { border-color: #6b5636; }
+.list-item { padding: 15px 21px; }
+.quest-card, .shop-item-card { padding: 21px 25px; }
+.list-item:hover {
+    background: linear-gradient(180deg, rgba(60, 45, 27, .96), rgba(28, 20, 13, .98)) !important;
+    border-color: var(--gm-gold-dark) !important;
+}
+.shop-item-card:hover, .quest-card:hover {
+    background: linear-gradient(180deg, var(--gm-panel-hover-top), var(--gm-panel-hover-bottom)) !important;
+    border-color: var(--gm-gold-dark) !important;
+}
+#tab-magic .list-item[style*="#d4af37"] { border-color: var(--gm-gold) !important; }
+
+/* --- 5. Холодные инлайны в магазине/талантах --- */
+.shop-item-card .shop-item-title[style*="#00ffcc"],
+.shop-item-card .shop-item-title[style*="#00b3ff"] { color: var(--gm-gold-light) !important; }
+.shop-item-card .shop-item-title[style*="#7f95bf"],
+.shop-item-card .shop-item-title[style*="#666"] { color: var(--ui-ink-muted) !important; }
+.shop-item-card .shop-item-title[style*="#ffccff"] { color: var(--gm-parchment-light) !important; }
+.shop-item-card .shop-item-desc[style*="#bbb"] { color: var(--ui-ink-dim) !important; }
+.shop-item-card .shop-item-desc[style*="#667"] { color: var(--ui-ink-muted) !important; }
+#tab-shop [style*="#88a3d6"] { color: var(--gm-ochre) !important; }
+
+/* --- 6. Персонаж, настройки, атлас, уведомления --- */
+.char-book #shield-skill-container {
+    background: rgba(42, 32, 21, .55) !important;
+    border-color: #5c472c !important;
+}
+.char-book #shield-skill-container > div:first-child { color: var(--gm-gold-light) !important; }
+.char-book #shield-skill-container [style*="#00ffcc"] { color: var(--gm-gold-light) !important; }
+#shield-skill-text { color: var(--ui-ink-dim) !important; }
+#ch3-time-block {
+    background: linear-gradient(180deg, rgba(36, 27, 18, .82), rgba(16, 12, 8, .92)) !important;
+    border-color: #5c472c !important;
+}
+#ch3-time-block [style*="#88a3d6"] { color: var(--ui-ink-muted) !important; }
+#ch3-time-btns button {
+    background: var(--ui-btn-brass) !important;
+    border-color: #a5843c !important;
+    color: #f2dfae !important;
+    box-shadow: inset 0 1px 0 rgba(255, 222, 150, .18), 0 1px 4px rgba(0, 0, 0, .55);
+    cursor: pointer;
+}
+#ch3-time-btns button:hover {
+    background: var(--ui-btn-brass-hover) !important;
+    border-color: var(--gm-gold) !important;
+    color: var(--gm-parchment-light) !important;
+}
+#tab-character .list-text[style*="#b0c4de"] { color: var(--ui-ink) !important; }
+#btn-crystal-comm .list-text { color: var(--gm-gold-light) !important; }
+#bank-count-badge { color: var(--gm-gold-light) !important; }
+.list-item .list-text[style*="#00ffcc"] {
+    color: var(--gm-gold-light) !important;
+    text-shadow: 0 0 5px rgba(212, 175, 55, .25) !important;
+}
+.list-item .list-text[style*="#b366ff"] { color: var(--gm-ochre) !important; }
+.list-item .status-dot[style*="#00ffcc"] {
+    background: var(--gm-gold) !important;
+    box-shadow: 0 0 5px rgba(212, 175, 55, .55) !important;
+}
+#atlas-search {
+    background: var(--gm-leather-dark) !important;
+    border-color: var(--gm-gold-dark) !important;
+    color: var(--ui-ink) !important;
+}
+#atlas-search::placeholder { color: var(--ui-ink-muted); }
+#tab-settings > div[style*="color: #e0f7fa"] { color: var(--ui-ink) !important; }
+#tab-settings h3[style] { border-bottom-color: var(--gm-gold-dark) !important; }
+#volume-val-display { color: var(--gm-gold-light) !important; }
+#atlas-toast [style*="#88a3d6"], #quest-toast [style*="#88a3d6"] { color: var(--gm-ochre) !important; }
+
+/* --- 6а. Домен/деревня: синие рамки и неон склада → бронза --- */
+#domain-locked[style*="#88a3d6"] { color: var(--ui-ink-dim) !important; }
+#domain-unlocked div[style*="border-bottom: 1px solid #5a6e9c"] { border-bottom-color: #5a4526 !important; }
+#domain-unlocked h3[style*="#00b3ff"] { color: var(--gm-gold) !important; }
+#domain-unlocked div[style*="border: 1px solid #5a6e9c"] {
+    background: linear-gradient(180deg, rgba(34, 26, 18, .78), rgba(15, 11, 8, .9)) !important;
+    border-color: #5c472c !important;
+}
+#domain-unlocked div[style*="border: 1px solid #00ff00"] {
+    background: linear-gradient(180deg, rgba(46, 36, 18, .82), rgba(18, 14, 8, .92)) !important;
+    border-color: var(--gm-gold-dark) !important;
+}
+#domain-unlocked h3[style*="#00ff00"] { color: var(--gm-gold-light) !important; }
+#domain-unlocked div[style*="#00ff00"] { color: #b9cf7a !important; }
+#domain-unlocked div[style*="#ff4d4d"] { color: var(--ui-ember) !important; }
+
+/* --- 7. Модалка подтверждения и финальный экран главы --- */
+#gothic-confirm-modal .gothic-modal-frame {
+    background: linear-gradient(180deg, #2b1f13, #120d08) !important;
+    border-color: var(--gm-gold-dark) !important;
+    border-top-color: var(--gm-gold) !important;
+}
+#black-screen-ending p[style*="#e0f7fa"] { color: var(--gm-parchment) !important; }
+#black-screen-ending .start-btn[style*="#005566"] {
+    background: var(--ui-btn-brass) !important;
+    border-color: #a5843c !important;
+    color: var(--gm-gold-light) !important;
+}
+
+/* --- 8. Бой: холодные инлайновые подписи и рамки → тёплые --- */
+#tab-battle > .shop-header {
+    background: linear-gradient(180deg, var(--gm-panel-top), var(--gm-leather-dark)) !important;
+    border-bottom-color: var(--gm-gold-dark) !important;
+    color: var(--gm-gold) !important;
+}
+#tab-battle [style*="#00b3ff"] { color: var(--gm-gold-light) !important; border-color: var(--gm-gold-dark) !important; }
+#battle-player-name { color: var(--gm-parchment-light) !important; }
+#battle-shield-timer { color: var(--gm-gold-light) !important; text-shadow: 0 0 6px rgba(212, 175, 55, .45) !important; }
+#intro-enemy-status { border-top-color: rgba(200, 120, 80, .3) !important; color: #e7c7ad !important; }
+#intro-player-status { border-top-color: rgba(190, 155, 95, .28) !important; color: #e8d7b8 !important; }
+#battle-novariy-card [style*="#b9e4ff"] { color: var(--gm-parchment) !important; border-color: #6a5230 !important; }
+#battle-novariy-card [style*="#9fb3d1"] { color: var(--gm-ochre) !important; }
+
+/* ============================================================
+   ТЁПЛЫЙ МЕТАЛЛ — ПАСС 4: АТМОСФЕРА + АУДИТ ВКЛАДОК
+   Дата: 31.12.2026.
+
+   • тёплый тинт фоновой плиты хаба и дышащий ореол вокруг него;
+   • «дыхание» тёплого света граней и медленные угольки-пылинки
+     (div.hub-dust в index.html / scripts/demo-src/index.html);
+   • спокойное золотое свечение активной вкладки и заголовков;
+   • аудит вкладок: инвентарь (бирюзовый [Ур. N], синие описания),
+     книга заклинаний (зелёный блок сопротивления, синие акценты).
+   Всё на opacity/transform, reduced-motion отключает движение.
+   ============================================================ */
+
+/* --- 1. Атмосфера хаба --- */
+.hub-container {
+    background:
+        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(146, 90, 36, .18) 0%, rgba(146, 90, 36, 0) 70%),
+        linear-gradient(180deg, rgba(38, 24, 12, .26) 0%, rgba(10, 7, 4, .42) 100%),
+        url('../img/bg_content.jpg') center top / cover no-repeat,
+        #090604 !important;
+}
+
+#game-hub::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse 46% 68% at 50% 47%,
+        rgba(255, 150, 62, .17) 0%,
+        rgba(255, 118, 30, .07) 44%,
+        rgba(255, 110, 24, 0) 74%);
+    animation: hubHaloBreath 9s ease-in-out infinite;
+    will-change: opacity;
+}
+@keyframes hubHaloBreath {
+    0%, 100% { opacity: .68; }
+    50% { opacity: 1; }
+}
+
+.hub-burn-fx { animation: hubHeatBreath 7s ease-in-out infinite; }
+@keyframes hubHeatBreath {
+    0%, 100% { opacity: .86; }
+    50% { opacity: 1; }
+}
+
+/* Угольки-пылинки: два слоя с разной скоростью, бесшовный цикл. */
+.hub-dust {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    overflow: hidden;
+}
+.hub-dust::before, .hub-dust::after {
+    content: '';
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    top: 0;
+    pointer-events: none;
+    will-change: transform;
+    animation: hubDustRiseA 46s linear infinite;
+}
+.hub-dust::before {
+    bottom: -210px;
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 198, 118, .55) 0 1px, rgba(255, 198, 118, 0) 2px),
+        radial-gradient(circle at 70% 80%, rgba(255, 168, 88, .38) 0 1px, rgba(255, 168, 88, 0) 1.8px);
+    background-size: 190px 210px, 230px 210px;
+    background-repeat: repeat;
+    opacity: .42;
+}
+.hub-dust::after {
+    bottom: -170px;
+    background-image:
+        radial-gradient(circle at 40% 50%, rgba(255, 210, 140, .34) 0 1px, rgba(255, 210, 140, 0) 1.7px);
+    background-size: 280px 170px;
+    background-repeat: repeat;
+    opacity: .28;
+    animation-name: hubDustRiseB;
+    animation-duration: 68s;
+}
+@keyframes hubDustRiseA {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, -210px, 0); }
+}
+@keyframes hubDustRiseB {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, -170px, 0); }
+}
+
+/* Живой тёплый акцент активной вкладки и заголовков. */
+.nav-item.active .nav-icon { animation: navEmberGlow 6s ease-in-out infinite; }
+@keyframes navEmberGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(212, 175, 55, .26), inset 0 0 10px rgba(255, 180, 80, .10); }
+    50% { box-shadow: 0 0 15px rgba(232, 185, 90, .46), inset 0 0 14px rgba(255, 196, 100, .18); }
+}
+.shop-header, .sub-header {
+    text-shadow: 0 0 14px rgba(212, 175, 55, .24), 0 1px 2px rgba(0, 0, 0, .9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #game-hub::before,
+    .hub-burn-fx,
+    .hub-dust::before,
+    .hub-dust::after,
+    .nav-item.active .nav-icon { animation: none !important; }
+}
+
+/* --- 2. Аудит вкладок: инвентарь --- */
+.inv-item-info span[style*="#00ffcc"] { color: var(--gm-gold-light) !important; text-shadow: 0 0 6px rgba(212, 175, 55, .22); }
+.inv-item-info small[style*="#88a3d6"] { color: var(--ui-ink-dim) !important; }
+.inv-item-info[style*="#555"] { color: var(--ui-ink-muted) !important; }
+
+/* --- 3. Аудит вкладок: книга заклинаний --- */
+#tab-magic div[style*="#12240f"] {
+    background: linear-gradient(180deg, rgba(40, 33, 18, .95) 0%, rgba(18, 14, 9, .97) 100%) !important;
+    border-bottom-color: var(--gm-gold-dark) !important;
+}
+#tab-magic div[style*="#12240f"] span[style*="#aaffaa"] { color: var(--gm-gold-light) !important; }
+#tab-magic div[style*="#12240f"] span[style*="#8a92a8"] { color: var(--ui-ink-muted) !important; }
+#tab-magic b[style*="#8fa8cc"] { color: var(--gm-gold-light) !important; }
+#tab-magic [style*="#88a3d6"] { color: var(--ui-ink-muted) !important; }
+
+/* ============================================================
+   ТЁПЛЫЙ МЕТАЛЛ — ПАСС 5: БОЕВЫЕ ЭФФЕКТЫ
+   Дата: 31.12.2026.
+
+   • всплывающие цифры урона: крупнее при большом уроне, «КРИТ!» с
+     тёплой вспышкой; лечение — мягким зелёно-золотым «+N»;
+   • отклик карточки защитника: дрожь + краткая вспышка-подсветка;
+   • «призрачная» полоса HP (battle-ghost-bar) — старая ширина
+     задерживается и плавно догоняет новую после урона;
+   • тёплые искры и кольцо при касте/щите/лечении;
+   • пульс низкого HP (<= 30%) — мягкая багровая виньетка и карточка;
+   • акцент победы (золотое сияние + кольцо) / поражения (багровая тень).
+   Всё на opacity/transform/filter/box-shadow; reduced-motion отключает.
+   ============================================================ */
+
+/* --- 1. «Призрачная» полоса HP --- */
+.battle-bar-channel .battle-liquid { position: relative; z-index: 1; }
+.battle-ghost-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient(180deg, rgba(255, 236, 200, .78) 0%, rgba(232, 190, 120, .58) 48%, rgba(160, 110, 52, .46) 100%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35), 0 0 6px rgba(255, 190, 90, .22);
+    transition: width .78s cubic-bezier(.2, .55, .3, 1) .24s;
+}
+
+/* --- 2. Всплывающие цифры: крупный урон, крит, лечение --- */
+.battle-float-num { animation: battleFloatUpFx .96s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes battleFloatUpFx {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(.76); }
+    12% { opacity: 1; transform: translate(-50%, -4px) scale(1.08); }
+    26% { opacity: 1; transform: translate(-50%, -12px) scale(1); }
+    68% { opacity: 1; transform: translate(-50%, -42px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -68px) scale(.96); }
+}
+.battle-float-num.float-big { font-size: 1.9rem; }
+.battle-float-num.float-heal {
+    color: #c4e39a;
+    font-size: 1.3rem;
+    text-shadow: 0 0 10px rgba(150, 200, 90, .55), 0 2px 2px #000;
+}
+.battle-float-num.float-crit {
+    font-size: 2.05rem;
+    letter-spacing: .01em;
+    text-shadow: 0 0 14px rgba(255, 160, 70, .75), 0 0 26px rgba(255, 110, 40, .35), 0 2px 3px #000;
+    animation: battleFloatUpCrit 1.15s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.battle-float-num.float-crit.float-enemy { color: #ffe29a; }
+.battle-float-num.float-crit.float-player { color: #ff9878; }
+.battle-float-num .float-tag {
+    display: block;
+    margin-bottom: -2px;
+    font-size: .58em;
+    line-height: 1;
+    letter-spacing: .14em;
+    text-align: center;
+    color: #ffe4a8;
+    text-shadow: 0 0 10px rgba(255, 160, 60, .8), 0 2px 2px #000;
+}
+@keyframes battleFloatUpCrit {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(.66); }
+    11% { opacity: 1; transform: translate(-50%, -10px) scale(1.28); }
+    28% { opacity: 1; transform: translate(-50%, -24px) scale(1.08); }
+    68% { opacity: 1; transform: translate(-50%, -54px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -84px) scale(.98); }
+}
+
+/* --- 3. Отклик карточки: дрожь + подсветка --- */
+#tab-battle .battle-entity-card { position: relative; }
+.battle-entity-card.fx-cast {
+    box-shadow: 0 0 0 1px rgba(255, 205, 130, .35), 0 0 16px rgba(255, 170, 70, .28), 0 4px 10px rgba(0, 0, 0, .8);
+}
+.battle-entity-card.fx-shielded { animation: cardShieldGlow .72s ease-out; }
+@keyframes cardShieldGlow {
+    0% { filter: brightness(1.08); box-shadow: 0 0 0 1px rgba(255, 220, 150, .8), 0 0 24px rgba(255, 184, 84, .6); }
+    100% { filter: none; box-shadow: 0 0 0 1px rgba(255, 210, 140, 0), 0 4px 10px rgba(0, 0, 0, .8); }
+}
+.battle-entity-card.fx-healed { animation: cardHealGlow .54s ease-out; }
+@keyframes cardHealGlow {
+    0% { filter: brightness(1.06); box-shadow: 0 0 0 1px rgba(200, 235, 150, .65), 0 0 20px rgba(160, 215, 110, .42); }
+    100% { filter: none; box-shadow: 0 0 0 1px rgba(190, 230, 140, 0), 0 4px 10px rgba(0, 0, 0, .8); }
+}
+.battle-entity-card.fx-card-hit-player { animation: cardHitPlayer .34s ease-out; }
+@keyframes cardHitPlayer {
+    0% { transform: translate(0, 0); filter: brightness(1.45) saturate(1.1); box-shadow: 0 0 0 1px rgba(255, 150, 110, .75), 0 0 22px rgba(220, 70, 36, .5); }
+    25% { transform: translate(-4px, 2px); }
+    50% { transform: translate(3px, -1px); }
+    75% { transform: translate(-2px, 1px); filter: brightness(1.08); }
+    100% { transform: translate(0, 0); filter: none; box-shadow: 0 4px 10px rgba(0, 0, 0, .8); }
+}
+.battle-entity-card.fx-card-hit-enemy { animation: cardHitEnemy .34s ease-out; }
+@keyframes cardHitEnemy {
+    0% { transform: translate(0, 0); filter: brightness(1.4) saturate(1.08); box-shadow: 0 0 0 1px rgba(255, 214, 140, .72), 0 0 22px rgba(255, 168, 70, .48); }
+    25% { transform: translate(4px, -2px); }
+    50% { transform: translate(-3px, 1px); }
+    75% { transform: translate(2px, -1px); filter: brightness(1.06); }
+    100% { transform: translate(0, 0); filter: none; box-shadow: 0 4px 10px rgba(0, 0, 0, .8); }
+}
+.battle-entity-card.fx-card-hit-player.fx-card-crit { animation: cardHitCritPlayer .56s ease-out; }
+@keyframes cardHitCritPlayer {
+    0% { transform: translate(0, 0) scale(1.015); filter: brightness(1.7) saturate(1.2); box-shadow: 0 0 0 2px rgba(255, 170, 120, .9), 0 0 30px rgba(235, 80, 40, .68); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, 2px); filter: brightness(1.2); }
+    80% { transform: translate(2px, -1px); }
+    100% { transform: translate(0, 0) scale(1); filter: none; box-shadow: 0 4px 10px rgba(0, 0, 0, .8); }
+}
+.battle-entity-card.fx-card-hit-enemy.fx-card-crit { animation: cardHitCritEnemy .56s ease-out; }
+@keyframes cardHitCritEnemy {
+    0% { transform: translate(0, 0) scale(1.015); filter: brightness(1.65) saturate(1.15); box-shadow: 0 0 0 2px rgba(255, 228, 160, .9), 0 0 30px rgba(255, 186, 82, .65); }
+    20% { transform: translate(6px, -3px); }
+    40% { transform: translate(-5px, 3px); }
+    60% { transform: translate(4px, -2px); filter: brightness(1.18); }
+    80% { transform: translate(-2px, 1px); }
+    100% { transform: translate(0, 0) scale(1); filter: none; box-shadow: 0 4px 10px rgba(0, 0, 0, .8); }
+}
+
+/* --- 4. Тёплые искры и кольцо каста/щита/лечения --- */
+.battle-spark-layer {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 11;
+}
+.battle-spark-core {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(255, 246, 214, .85) 0%, rgba(255, 196, 104, .48) 36%, rgba(255, 150, 50, 0) 70%);
+    animation: battleSparkCore .52s ease-out forwards;
+}
+.battle-spark-core.core-shield {
+    width: 74px;
+    height: 74px;
+    margin: -37px 0 0 -37px;
+    background: radial-gradient(circle, rgba(255, 246, 214, .9) 0%, rgba(255, 190, 88, .52) 38%, rgba(255, 150, 50, 0) 72%);
+}
+.battle-spark-core.core-heal {
+    background: radial-gradient(circle, rgba(244, 255, 214, .82) 0%, rgba(176, 224, 118, .44) 38%, rgba(120, 180, 70, 0) 70%);
+}
+@keyframes battleSparkCore {
+    0% { opacity: 0; transform: scale(.35); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.25); }
+}
+.battle-spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--sz, 3px);
+    height: var(--sz, 3px);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, #fff6d8 0%, #ffc566 45%, rgba(255, 130, 40, 0) 74%);
+    box-shadow: 0 0 8px rgba(255, 184, 84, .95);
+    transform: translate(-50%, -50%);
+    animation: battleSparkFly .78s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.battle-spark.spark-shield {
+    background: radial-gradient(circle, #fff6d8 0%, #ffd27a 45%, rgba(255, 170, 60, 0) 74%);
+    box-shadow: 0 0 9px rgba(255, 200, 104, .95);
+}
+.battle-spark.spark-heal {
+    background: radial-gradient(circle, #f4ffd8 0%, #b8e07a 45%, rgba(120, 180, 70, 0) 74%);
+    box-shadow: 0 0 8px rgba(180, 230, 120, .85);
+}
+@keyframes battleSparkFly {
+    0% { opacity: 0; transform: translate(-50%, -50%) translate(0, 0) scale(.4); }
+    14% { opacity: 1; }
+    55% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, -20px)) scale(.25); }
+}
+.battle-shield-ring {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    margin: -35px 0 0 -35px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10;
+    border: 2px solid rgba(255, 214, 140, .9);
+    box-shadow: 0 0 16px rgba(255, 178, 84, .6), inset 0 0 12px rgba(255, 200, 120, .35);
+    opacity: 0;
+    animation: battleShieldRing .72s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.battle-shield-ring.ring-heal {
+    border-color: rgba(196, 232, 150, .85);
+    box-shadow: 0 0 16px rgba(160, 220, 110, .55), inset 0 0 12px rgba(190, 230, 140, .3);
+}
+@keyframes battleShieldRing {
+    0% { opacity: 0; transform: scale(.55); }
+    18% { opacity: .95; }
+    100% { opacity: 0; transform: scale(1.7); }
+}
+
+/* --- 5. Пульс низкого HP (<= 30%) --- */
+.battle-low-hp-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(ellipse at 50% 52%, rgba(150, 24, 14, 0) 42%, rgba(176, 32, 18, .22) 78%, rgba(120, 14, 8, .42) 100%);
+}
+.battle-low-hp-overlay.on {
+    opacity: 1;
+    animation: battleLowHpPulse 1.8s ease-in-out infinite;
+}
+@keyframes battleLowHpPulse {
+    0%, 100% { opacity: .36; }
+    50% { opacity: .9; }
+}
+.battle-entity-card.fx-low-hp::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: 2px;
+    box-shadow: inset 0 0 22px rgba(190, 45, 22, .55), inset 0 0 0 1px rgba(255, 130, 90, .28);
+    animation: lowHpCardPulse 1.8s ease-in-out infinite;
+}
+@keyframes lowHpCardPulse {
+    0%, 100% { opacity: .35; }
+    50% { opacity: 1; }
+}
+.battle-damage-flash { z-index: 9; }
+
+/* --- 6. Акцент победы / поражения --- */
+.battle-result-accent {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    overflow: hidden;
+}
+.battle-result-accent.result-victory {
+    background: radial-gradient(ellipse at 50% 48%, rgba(255, 226, 154, .55) 0%, rgba(255, 183, 74, .28) 35%, rgba(255, 150, 50, 0) 70%);
+    animation: battleVictoryWash 1.1s ease-out forwards;
+}
+.battle-result-accent.result-victory::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 90px;
+    height: 90px;
+    margin: -45px 0 0 -45px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 222, 150, .85);
+    box-shadow: 0 0 26px rgba(255, 190, 90, .65), inset 0 0 18px rgba(255, 196, 100, .45);
+    animation: battleVictoryRing .95s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes battleVictoryWash {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    70% { opacity: .85; }
+    100% { opacity: 0; }
+}
+@keyframes battleVictoryRing {
+    0% { opacity: 0; transform: scale(.5); }
+    22% { opacity: .95; }
+    100% { opacity: 0; transform: scale(1.9); }
+}
+.battle-result-accent.result-defeat {
+    background: radial-gradient(ellipse at 50% 50%, rgba(120, 20, 12, 0) 30%, rgba(150, 22, 14, .55) 78%, rgba(80, 8, 6, .82) 100%);
+    animation: battleDefeatWash 1.15s ease-out forwards;
+}
+@keyframes battleDefeatWash {
+    0% { opacity: 0; }
+    22% { opacity: 1; }
+    72% { opacity: .9; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .battle-float-num,
+    .battle-float-num.float-crit,
+    .battle-spark,
+    .battle-spark-core,
+    .battle-shield-ring,
+    .battle-result-accent,
+    .battle-result-accent::before,
+    .battle-low-hp-overlay.on,
+    .battle-entity-card.fx-low-hp::after,
+    .battle-entity-card.fx-shielded,
+    .battle-entity-card.fx-healed,
+    .battle-entity-card.fx-card-hit-player,
+    .battle-entity-card.fx-card-hit-enemy,
+    .battle-shake-light,
+    .battle-shake-heavy,
+    .battle-damage-flash.battle-flash-on { animation: none !important; }
+    .battle-ghost-bar { transition: none !important; }
+    .battle-float-num { opacity: 1 !important; transform: translate(-50%, 0) !important; }
+    .battle-result-accent { opacity: .28 !important; }
+    .battle-low-hp-overlay.on { opacity: .55 !important; }
+    .battle-entity-card.fx-card-hit-player { box-shadow: 0 0 0 1px rgba(255, 150, 110, .55), 0 4px 10px rgba(0, 0, 0, .8) !important; }
+    .battle-entity-card.fx-card-hit-enemy { box-shadow: 0 0 0 1px rgba(255, 210, 130, .55), 0 4px 10px rgba(0, 0, 0, .8) !important; }
+    .battle-entity-card.fx-shielded { box-shadow: 0 0 0 1px rgba(255, 205, 120, .5), 0 4px 10px rgba(0, 0, 0, .8) !important; }
+}
+

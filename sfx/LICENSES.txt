@@ -1,0 +1,45 @@
+SFX CREDITS / LICENSES
+======================
+
+All files in this folder are licensed under CC0 1.0 Universal (Public Domain
+Dedication). No attribution is legally required; credits are kept here as a
+courtesy and for provenance.
+
+Full license text: https://creativecommons.org/publicdomain/zero/1.0/
+
+-------------------------------------------------------------------------------
+UI sounds -- Kenney "Interface Sounds" (CC0), author: Kenney (kenney.nl)
+Source: https://kenney.nl/assets/interface-sounds
+Mirror: https://github.com/Calinou/kenney-interface-sounds
+-------------------------------------------------------------------------------
+ui_click.wav    <- click_002.wav
+ui_tab.wav      <- switch_002.wav
+ui_quest.wav    <- confirmation_001.wav
+
+-------------------------------------------------------------------------------
+RPG SFX -- "80 CC0 RPG SFX" (CC0), OpenGameArt.org
+Source: https://opengameart.org/content/80-cc0-rpg-sfx
+-------------------------------------------------------------------------------
+ui_gold.ogg        <- item_coins_01.ogg
+spell_fire.ogg     <- spell_fire_01.ogg
+spell_physical.ogg <- blade_01.ogg
+
+-------------------------------------------------------------------------------
+Magic SFX -- "Magic Spell SFX" (CC0), OpenGameArt.org
+Source: https://opengameart.org/content/magic-spell-sfx
+-------------------------------------------------------------------------------
+spell_holy.ogg   <- magical_2.ogg
+spell_dark.ogg   <- magical_4.ogg
+spell_nature.ogg <- magical_5.ogg
+
+-------------------------------------------------------------------------------
+NOTE ON FORMATS
+-------------------------------------------------------------------------------
+Spells/gold are Ogg Vorbis (.ogg): supported by Chrome, Firefox, Edge, Opera.
+UI clicks are WAV: universally supported.
+Safari/iOS do not reliably play .ogg -- if you need Apple-browser support,
+convert the .ogg files to .mp3 (requires ffmpeg) and update the paths in
+js/sound_manager.js accordingly.
+
+Sound selection was made by filename/description; the files were not audited.
+Swap any that do not fit the intended mood.

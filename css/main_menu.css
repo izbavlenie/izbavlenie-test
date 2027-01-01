@@ -1,0 +1,457 @@
+/* ==========================================
+   ГЛАВНОЕ МЕНЮ И НАСТРОЙКИ (css/main_menu.css)
+   ========================================== */
+
+/* Полноэкранный слой меню поверх всей игры */
+.main-menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #08080a url('../img/necro_defeat.jpg') center/cover no-repeat;
+    font-family: 'Kelly Slab', 'Cormorant Unicase', serif;
+    color: #e0d7c7;
+    overflow: hidden;
+    transition: opacity 0.5s ease;
+}
+
+/* Затемняющая виньетка по краям экрана */
+.menu-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(10, 10, 15, 0.6) 0%, rgba(3, 3, 5, 0.95) 85%);
+    pointer-events: none;
+}
+
+/* Холст летающего пепла и искр */
+.menu-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Центральный блок с заголовком и кнопками */
+.menu-container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90%;
+    max-width: 420px;
+    padding: 20px;
+    text-align: center;
+}
+
+/* Заголовок игры */
+.game-title {
+    font-size: 2.1rem;
+    letter-spacing: 3px;
+    color: #ffd276;
+    text-shadow: 0 0 15px rgba(255, 180, 50, 0.4), 0 2px 4px #000;
+    margin: 0 0 6px 0;
+    text-transform: uppercase;
+}
+
+.game-subtitle {
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: #8c8273;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+}
+
+/* Стек кнопок */
+.menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.menu-btn {
+    position: relative;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(180deg, #1c1817 0%, #141110 55%, #0e0c0c 100%);
+    border: 1px solid #5a4a3a;
+    box-shadow:
+        inset 0 1px 0 rgba(138, 115, 88, 0.55),
+        inset 0 -1px 0 #2a221b,
+        inset 0 2px 8px rgba(0, 0, 0, 0.55),
+        0 4px 12px rgba(0, 0, 0, 0.7);
+    color: #cfc6b8;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    cursor: pointer;
+    border-radius: 4px;
+    touch-action: manipulation;
+    transition: all 0.25s ease;
+}
+
+/* Тлеющий уголь: бронзовеет окантовка, проступает багровый отблеск */
+.menu-btn:hover:not(:disabled) {
+    border-color: #8a5a3a;
+    color: #fff5ea;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(170, 140, 100, 0.6),
+        inset 0 -1px 0 #2a221b,
+        inset 0 0 8px rgba(200, 60, 30, 0.2),
+        0 0 14px rgba(180, 40, 20, 0.45),
+        0 5px 14px rgba(0, 0, 0, 0.7);
+}
+
+.menu-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.8),
+        inset 0 -1px 0 rgba(138, 115, 88, 0.25),
+        0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.btn-label {
+    font-size: 1.05rem;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+.btn-meta {
+    font-size: 0.72rem;
+    color: #a19277;
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+}
+
+/* Заблокированная кнопка (для Канала разработки и неактивного сейва) */
+.btn-disabled, .menu-btn:disabled {
+    opacity: 0.4;
+    filter: grayscale(100%);
+    cursor: not-allowed;
+    border-color: #242126;
+    box-shadow: none;
+    transform: none !important;
+}
+
+.btn-lock-badge {
+    font-size: 0.75rem;
+    color: #8c8273;
+    margin-top: 2px;
+}
+
+.menu-version {
+    margin-top: 30px;
+    font-size: 0.75rem;
+    color: #55504a;
+    letter-spacing: 1px;
+}
+
+/* Всплывающее окно настроек */
+.gothic-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+}
+
+.gothic-modal-frame {
+    width: 90%;
+    max-width: 360px;
+    background: #141318;
+    border: 1px solid #4a3f35;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.95);
+    padding: 24px;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    color: #ffd276;
+    margin: 0 0 10px 0;
+    letter-spacing: 1.5px;
+}
+
+.modal-separator {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #4a3f35, transparent);
+    margin-bottom: 20px;
+}
+
+.setting-row {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.setting-row label {
+    display: block;
+    font-size: 0.85rem;
+    color: #b0a595;
+    margin-bottom: 8px;
+}
+
+.slider-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.slider-wrapper input[type=range] {
+    flex-grow: 1;
+    accent-color: #ffd276;
+    background: #25222b;
+    height: 6px;
+    border-radius: 3px;
+    outline: none;
+}
+
+.volume-value {
+    width: 45px;
+    text-align: right;
+    font-size: 0.85rem;
+    color: #e0d7c7;
+}
+
+.modal-footer {
+    margin-top: 25px;
+}
+
+.modal-btn {
+    min-height: 42px;
+}
+
+/* Служебный класс скрытия */
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================
+   ОБНОВЛЁННОЕ ГЛАВНОЕ МЕНЮ
+   Текст уходит в левую треть, трон и меч справа остаются открытыми.
+   Селекторы с #main-menu-screen перебивают общий .start-btn из theme-overrides.
+   ========================================== */
+#main-menu-screen {
+    justify-content: flex-start;
+    padding-left: clamp(28px, 7vw, 130px);
+}
+
+/* Медленно дышащее бирюзовое свечение вокруг меча */
+.menu-sword-glow {
+    position: absolute;
+    top: 4%;
+    left: 46%;
+    width: min(32vw, 440px);
+    height: min(76vh, 660px);
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, rgba(130, 235, 225, 0.22) 0%, rgba(60, 150, 160, 0.10) 38%, transparent 72%);
+    filter: blur(16px);
+    mix-blend-mode: screen;
+    animation: swordBreath 5.5s ease-in-out infinite;
+}
+@keyframes swordBreath {
+    0%, 100% { opacity: 0.42; transform: scale(0.97); }
+    50%      { opacity: 0.95; transform: scale(1.05); }
+}
+
+#main-menu-screen .menu-container {
+    align-items: flex-start;
+    text-align: left;
+    width: min(420px, 88vw);
+    max-width: 420px;
+    padding: 0;
+    margin-top: clamp(24px, 9vh, 96px);
+}
+
+/* Состаренное золото с плотной мягкой тенью — заголовок читается поверх арта */
+#main-menu-screen .game-title {
+    font-family: 'Kelly Slab', 'Cormorant Unicase', serif;
+    font-size: clamp(2rem, 3.4vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: 2px;
+    margin: 0 0 8px;
+    background: linear-gradient(180deg, #fff0c4 0%, #d4af37 42%, #9a6f22 72%, #f0d79a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 1px #000) drop-shadow(0 0 16px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 26px rgba(212, 175, 55, 0.18));
+}
+
+#main-menu-screen .game-subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: #c8bba6;
+    margin: 0 0 34px;
+    text-shadow: 0 1px 3px #000;
+}
+#main-menu-screen .game-subtitle::before {
+    content: '';
+    display: block;
+    width: 110px;
+    height: 1px;
+    margin: 0 0 14px;
+    background: linear-gradient(90deg, #d4af37, rgba(212, 175, 55, 0.08));
+    box-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+}
+
+#main-menu-screen .menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Общая кованая плашка */
+#main-menu-screen .menu-btn {
+    min-height: 54px;
+    font-size: 1.05rem;
+    letter-spacing: 0.12em;
+    background: linear-gradient(180deg, rgba(24, 20, 18, 0.88), rgba(12, 10, 10, 0.94));
+    border: 1px solid rgba(160, 130, 70, 0.45);
+    box-shadow:
+        inset 0 1px 0 rgba(200, 170, 110, 0.18),
+        inset 0 -1px 0 #1a1512,
+        0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+/* Главное действие — ярче и с золотым свечением */
+#main-menu-screen .menu-btn--primary {
+    background: linear-gradient(180deg, rgba(58, 22, 18, 0.96), rgba(24, 9, 8, 0.97));
+    border-color: #d4af37;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 222, 150, 0.35),
+        inset 0 0 18px rgba(212, 175, 55, 0.14),
+        0 0 16px rgba(212, 175, 55, 0.22),
+        0 5px 14px rgba(0, 0, 0, 0.7);
+}
+#main-menu-screen .menu-btn--primary .btn-label {
+    color: #ffe6a8;
+    font-size: 1.25rem;
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+/* Второстепенные действия — полупрозрачнее и тише */
+#main-menu-screen .menu-btn--secondary {
+    background: linear-gradient(180deg, rgba(18, 16, 15, 0.58), rgba(8, 7, 7, 0.74));
+    border-color: rgba(140, 115, 75, 0.32);
+}
+#main-menu-screen .menu-btn--secondary .btn-label {
+    color: #c9bda8;
+}
+
+/* Двойная обводка с ромбиками по углам */
+#main-menu-screen .menu-btn::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    background-image:
+        linear-gradient(45deg, transparent 46%, rgba(212, 175, 55, 0.8) 46% 54%, transparent 54%),
+        linear-gradient(-45deg, transparent 46%, rgba(212, 175, 55, 0.8) 46% 54%, transparent 54%),
+        linear-gradient(45deg, transparent 46%, rgba(212, 175, 55, 0.8) 46% 54%, transparent 54%),
+        linear-gradient(-45deg, transparent 46%, rgba(212, 175, 55, 0.8) 46% 54%, transparent 54%);
+    background-size: 10px 10px;
+    background-position:
+        6px 6px,
+        calc(100% - 6px) 6px,
+        6px calc(100% - 6px),
+        calc(100% - 6px) calc(100% - 6px);
+    background-repeat: no-repeat;
+}
+#main-menu-screen .menu-btn:hover:not(:disabled)::after {
+    border-color: rgba(212, 175, 55, 0.4);
+}
+
+/* Быстрые кнопки в правом верхнем углу */
+#main-menu-screen .menu-quick-controls {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 6;
+}
+.menu-quick-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: rgba(12, 12, 14, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-size: 1rem;
+    cursor: pointer;
+    backdrop-filter: blur(3px);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.menu-quick-btn:hover {
+    background: rgba(45, 30, 18, 0.9);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+    transform: translateY(-1px);
+}
+.menu-quick-btn svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    pointer-events: none;
+}
+.menu-quick-btn.is-muted {
+    color: #8a8272;
+    border-color: rgba(212, 175, 55, 0.22);
+}
+.menu-quick-btn.is-active {
+    background: rgba(45, 30, 18, 0.92);
+    border-color: rgba(212, 175, 55, 0.75);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+}
+
+/* Версия в левом нижнем углу, а не под кнопками */
+#main-menu-screen .menu-version {
+    position: absolute;
+    left: clamp(16px, 3vw, 40px);
+    bottom: 18px;
+    margin: 0;
+    z-index: 3;
+    color: rgba(201, 189, 168, 0.5);
+    text-shadow: 0 1px 3px #000;
+}
+
+/* На узких экранах возвращаем композицию по центру */
+@media (max-width: 900px) {
+    #main-menu-screen {
+        justify-content: center;
+        padding-left: 0;
+    }
+    #main-menu-screen .menu-container {
+        align-items: center;
+        text-align: center;
+        margin-top: 20px;
+    }
+    #main-menu-screen .game-subtitle::before {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .menu-sword-glow {
+        left: 30%;
+        opacity: 0.5;
+    }
+}
+@media (max-width: 520px) {
+    #main-menu-screen .game-title { font-size: 1.9rem; }
+    #main-menu-screen .menu-container { width: 92vw; }
+}
