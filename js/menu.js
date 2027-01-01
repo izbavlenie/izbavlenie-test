@@ -2,6 +2,14 @@
 // ЛОГИКА ГЛАВНОГО МЕНЮ (js/menu.js)
 // ==========================================
 
+// Вводный эпизод «Сон» временно заперт: при «Новой игре» сразу открывается
+// пролог-книга, как раньше. Код эпизода не удалён — чтобы вернуть, поставь false.
+// Демо-сборка (window.__isDemo) не затрагивается — там эпизод и есть игра.
+const INTRO_EPISODE_LOCKED = true;
+function introEpisodeLocked() {
+    return INTRO_EPISODE_LOCKED && !window.__isDemo;
+}
+
 const MainMenu = {
     SETTINGS_KEY: 'game_audio_settings',
 
@@ -517,7 +525,7 @@ const MainMenu = {
         if (typeof window.resumePendingCutscene === 'function' && window.resumePendingCutscene()) return;
 
         // Незавершённый вводный эпизод (сон) возобновляется с текущей стадии
-        if (typeof window.resumeIntroEpisode === 'function' && window.resumeIntroEpisode()) return;
+        if (!introEpisodeLocked() && typeof window.resumeIntroEpisode === 'function' && window.resumeIntroEpisode()) return;
 
         // Прячем экраны создания персонажа и пролога
         const screens = ['story-container', 'final-screen', 'name-screen', 'class-screen', 'dialogue-screen'];
@@ -557,7 +565,7 @@ const MainMenu = {
     // Кнопка «Новая игра»: возвращенцам из демо — предложение пропустить эпизод,
     // иначе сброс старого прогресса и запуск с вводного эпизода «Сон»
     startNewGame() {
-        if (typeof window.hasDemoReturnerSave === 'function' && window.hasDemoReturnerSave()
+        if (!introEpisodeLocked() && typeof window.hasDemoReturnerSave === 'function' && window.hasDemoReturnerSave()
             && typeof window.showIntroReturnerPrompt === 'function' && window.showIntroReturnerPrompt()) {
             return;
         }
@@ -575,6 +583,9 @@ const MainMenu = {
     // Сброс и запуск игры. startWithIntro=true — с вводного эпизода,
     // false — сразу с пролога (возвращенцы из демо / повторный запуск).
     startFreshGame(startWithIntro) {
+        // Вводный эпизод заперт — «Новая игра» идёт сразу в пролог-книгу.
+        if (introEpisodeLocked()) startWithIntro = false;
+
         // 1. Полный сброс сохранений и глобального состояния игры
         if (typeof window.resetGameState === 'function') {
             window.resetGameState(true);
