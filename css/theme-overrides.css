@@ -98,7 +98,9 @@
         .hub-container::before { left: 0; }
         .hub-container::after { right: 0; transform: scaleX(-1); }
 
-        /* Живой слой поверх граней: пульс жара и летящие вверх искры. */
+        /* Живой слой поверх граней: пульс жара и тлеющие угли.
+           background-position больше не анимируется: покадровый репейнт SVG-полос
+           грел главный поток на каждом кадре (замер: ~23% ядра в простое хаба). */
         .hub-burn-fx {
             position: absolute; inset: 0; z-index: 101; pointer-events: none; overflow: hidden;
         }
@@ -117,7 +119,7 @@
         .hub-burn-fx::before { left: 0; }
         .hub-burn-fx::after { right: 0; transform: scaleX(-1); }
         @keyframes hubBurnLive {
-            0%   { background-position: 0 0, 0 0; opacity: 0.66; }
+            0%   { opacity: 0.66; }
             7%   { opacity: 0.95; }
             14%  { opacity: 0.74; }
             22%  { opacity: 1; }
@@ -129,7 +131,7 @@
             76%  { opacity: 0.93; }
             86%  { opacity: 0.7; }
             93%  { opacity: 0.88; }
-            100% { background-position: 0 0, 0 -360px; opacity: 0.66; }
+            100% { opacity: 0.66; }
         }
         @media (prefers-reduced-motion: reduce) {
             .hub-burn-fx::before, .hub-burn-fx::after {
@@ -1534,10 +1536,13 @@ body.mood-dark #game-hub::after {
 #dlg-portrait {
     animation: portraitBreathe 3.6s ease-in-out infinite alternate;
     transform-origin: center bottom;
+    /* статичный фильтр: анимация filter на портрете заставляла перерисовывать
+       его каждый кадр; дышит только transform (композитится на GPU) */
+    filter: drop-shadow(0 0 7px rgba(212,175,55,0.20));
 }
 @keyframes portraitBreathe {
-    0% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 4px rgba(212,175,55,0.12)); }
-    100% { transform: scale(1.018) translateY(-2px); filter: drop-shadow(0 0 10px rgba(212,175,55,0.28)); }
+    0% { transform: scale(1) translateY(0); }
+    100% { transform: scale(1.018) translateY(-2px); }
 }
 
 /* === ГРИМУАР ДЛЯ СЮЖЕТНЫХ ДИАЛОГОВ ===
@@ -2717,12 +2722,8 @@ button[onclick*="equipSpell"]:hover {
     to { transform: translate3d(0, -170px, 0); }
 }
 
-/* Живой тёплый акцент активной вкладки и заголовков. */
-.nav-item.active .nav-icon { animation: navEmberGlow 6s ease-in-out infinite; }
-@keyframes navEmberGlow {
-    0%, 100% { box-shadow: 0 0 8px rgba(212, 175, 55, .26), inset 0 0 10px rgba(255, 180, 80, .10); }
-    50% { box-shadow: 0 0 15px rgba(232, 185, 90, .46), inset 0 0 14px rgba(255, 196, 100, .18); }
-}
+/* Тёплый статичный акцент активной вкладки (без покадрового box-shadow). */
+.nav-item.active .nav-icon { box-shadow: 0 0 10px rgba(212, 175, 55, .32), inset 0 0 10px rgba(255, 180, 80, .12); }
 .shop-header, .sub-header {
     text-shadow: 0 0 14px rgba(212, 175, 55, .24), 0 1px 2px rgba(0, 0, 0, .9);
 }
@@ -2731,8 +2732,7 @@ button[onclick*="equipSpell"]:hover {
     #game-hub::before,
     .hub-burn-fx,
     .hub-dust::before,
-    .hub-dust::after,
-    .nav-item.active .nav-icon { animation: none !important; }
+    .hub-dust::after { animation: none !important; }
 }
 
 /* --- 2. Аудит вкладок: инвентарь --- */
