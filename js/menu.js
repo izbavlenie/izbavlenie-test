@@ -124,15 +124,36 @@ const MainMenu = {
     },
 
     // Человекочитаемая локация сейва для подписи слота.
-    // Во время вводного эпизода currentLocation ещё равен 'midlock'
-    // (значение по умолчанию), поэтому показываем «Столица», а не Мидлок.
-    // Название «Сон» не используем — это спойлер для нового игрока.
+    // Мир игры меняет место по мере глав, а currentLocation хранит только
+    // базовую точку (midlock/village/irismond), поэтому уточняем по флагам:
+    //  • вводный эпизод «Сон» → «Столица» (не спойлерим название «Сон»);
+    //  • до прибытия в Мидлок идёт глава 1 (Деревня), хотя currentLocation = midlock;
+    //  • в Мидлоке различаем Руины / Центр / Ратушу;
+    //  • в Ирисмунде — район или финальную локацию (стена, Мглистая Пустыня).
     locationLabel(loc, data) {
-        if (data && data.introEpisodeActive === true && data.introEpisodeDone !== true) {
+        const d = data || {};
+        if (d.introEpisodeActive === true && d.introEpisodeDone !== true) {
             return this.tr('Столица');
         }
-        const map = { midlock: 'Мидлок', village: 'Деревня', irismond: 'Ирисмунд' };
-        return this.tr(map[loc] || loc);
+        const place = loc || d.currentLocation || 'midlock';
+        if (place === 'irismond') {
+            if (d.act3CarriageWaiting) return this.tr('Мглистая Пустыня');
+            if (d.act3MadnessAtWall && !d.act3FinaleDone) return this.tr('Крепостная стена');
+            if (d.irismondDistrict === 'castle') return this.tr('Замок Вистерионов');
+            if (d.irismondDistrict === 'lower') return this.tr('Нижний Ирисмунд');
+            if (d.irismondDistrict === 'outskirts') return this.tr('Окраины Ирисмунда');
+            if (d.irismondDistrict === 'rich') return this.tr('Богатый район');
+            return this.tr('Ирисмунд');
+        }
+        if (place === 'village') return this.tr('Деревня');
+        if (place === 'midlock') {
+            if (d.burningVillageActive) return this.tr('Деревня');
+            if (!d.midlockIntroDone) return this.tr('Деревня');
+            if (d.atTownHallGates && d.townHallIllusionDone && !d.gerardDefeated) return this.tr('Ратуша Мидлока');
+            if (d.midlockCenterUnlocked || d.gerardDefeated) return this.tr('Центр Мидлока');
+            return this.tr('Руины Мидлока');
+        }
+        return this.tr(place);
     },
 
     // Модалка слотов: mode = 'load' из главного меню или 'save' из игры.
@@ -318,7 +339,10 @@ const MainMenu = {
                 const meta = document.createElement('div');
                 meta.style.cssText = 'color:#b0a595; font-size:0.8rem; margin-bottom:8px;';
                 const d = bak.data;
-                meta.textContent = [d.playerName, d.selectedClass, 'ур. ' + (d.playerLevel || 1), d.savedAt ? new Date(d.savedAt).toLocaleString() : ''].filter(Boolean).join(' · ');
+                const bakParts = [d.playerName, d.selectedClass, 'ур. ' + (d.playerLevel || 1)];
+                if (d.currentLocation) bakParts.push(this.locationLabel(d.currentLocation, d));
+                if (d.savedAt) bakParts.push(new Date(d.savedAt).toLocaleString());
+                meta.textContent = bakParts.filter(Boolean).join(' · ');
                 const btns = document.createElement('div');
                 const b = document.createElement('button');
                 b.className = 'start-btn glint-btn menu-btn menu-btn--secondary';
