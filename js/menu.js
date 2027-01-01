@@ -12,6 +12,7 @@ function introEpisodeLocked() {
 
 const MainMenu = {
     SETTINGS_KEY: 'game_audio_settings',
+    menuDismissedByAction: false,
 
     audioConfig: {
         music: 60,
@@ -657,6 +658,7 @@ const MainMenu = {
     },
 
     hideMenu() {
+        this.menuDismissedByAction = true;
         const menu = document.getElementById('main-menu-screen');
         if (!menu) return;
 
@@ -669,6 +671,7 @@ const MainMenu = {
     },
 
     showMenu() {
+        this.menuDismissedByAction = false;
         const menu = document.getElementById('main-menu-screen');
         if (!menu) return;
 
