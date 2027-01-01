@@ -3,6 +3,20 @@
 // Инициализация, загрузка и базовые механики (Опыт)
 // ==========================================
 
+// Защита изображений от простого копирования: правый клик по странице
+// отключён (кроме полей ввода, чтобы не ломать вставку), картинки
+// нельзя утащить мышкой в другую вкладку/на рабочий стол.
+document.addEventListener('contextmenu', function (e) {
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
+    e.preventDefault();
+});
+document.addEventListener('dragstart', function (e) {
+    const t = e.target;
+    if (!t) return;
+    if (t.tagName === 'IMG' || (t.closest && t.closest('img'))) e.preventDefault();
+});
+
 function getXpForNextLevel() { 
     return Math.floor(100 * Math.pow(1.15, playerLevel - 1)); 
 }
