@@ -6,8 +6,12 @@
             play: function(trackId, forceRestart = false) {
                 let track = document.getElementById(trackId);
                 if (this.currentTrack && this.currentTrack.id === trackId) {
-                    if (forceRestart && track) {
-                        track.currentTime = 0; 
+                    // Автозапуск до жеста игрока отклоняется браузером, но трек
+                    // уже записан в currentTrack. Повторный вызов из обработчика
+                    // клика/клавиши должен всё-таки запустить воспроизведение.
+                    if (track && (forceRestart || track.paused)) {
+                        if (forceRestart) track.currentTime = 0;
+                        track.volume = this.isMuted ? 0 : this.masterVolume;
                         track.play().catch(e => console.warn('Музыка заблокирована: ', e));
                     }
                     return;

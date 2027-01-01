@@ -24,8 +24,29 @@ const MainMenu = {
     init() {
         this.loadAudioSettings();
         this.refreshSaveStatus();
+        this.initMenuMusic();
         this.initEmberParticles();
         this.bindEvents();
+    },
+
+    // Музыка главного меню. Пробуем сразу (если браузер разрешает автозапуск),
+    // а если он ждёт жест игрока — запускаем с первого клика/клавиши, пока меню
+    // открыто. После старта игры меню скрыто, обработчики снимаются.
+    initMenuMusic() {
+        const events = ['pointerdown', 'keydown', 'touchstart'];
+        const attempt = () => {
+            const menu = document.getElementById('main-menu-screen');
+            if (!menu || menu.style.display === 'none' || menu.style.opacity === '0') return;
+            if (window.introEpisodeActive || window.activeCutscene) return;
+            if (!window.AudioController) return;
+            window.AudioController.play('bgm-menu-1', false);
+            const track = window.AudioController.currentTrack;
+            if (track && track.id === 'bgm-menu-1' && !track.paused) {
+                events.forEach(ev => document.removeEventListener(ev, attempt, true));
+            }
+        };
+        events.forEach(ev => document.addEventListener(ev, attempt, true));
+        attempt();
     },
 
     bindEvents() {
