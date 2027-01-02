@@ -13,6 +13,8 @@ function introEpisodeLocked() {
 const MainMenu = {
     SETTINGS_KEY: 'game_audio_settings',
     menuDismissedByAction: false,
+    chaptersIndex: 0,
+    chaptersData: null,
 
     audioConfig: {
         music: 60,
@@ -37,7 +39,7 @@ const MainMenu = {
         const attempt = () => {
             const menu = document.getElementById('main-menu-screen');
             if (!menu || menu.style.display === 'none' || menu.style.opacity === '0') return;
-            if (window.introEpisodeActive || window.activeCutscene) return;
+            if (window.activeCutscene) return;
             if (!window.AudioController) return;
             window.AudioController.play('bgm-menu-1', false);
             const track = window.AudioController.currentTrack;
@@ -100,6 +102,20 @@ const MainMenu = {
             document.addEventListener('fullscreenchange', syncFullscreen);
             syncFullscreen();
         }
+
+        const chaptersModal = document.getElementById('menu-chapters-modal');
+        if (chaptersModal) {
+            chaptersModal.addEventListener('click', (e) => {
+                if (e.target === chaptersModal) this.closeChapters();
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            const cm = document.getElementById('menu-chapters-modal');
+            if (!cm || cm.style.display === 'none') return;
+            if (e.key === 'Escape') this.closeChapters();
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); this.stepChapter(-1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); this.stepChapter(1); }
+        });
     },
 
     // Самый свежий валидный слот (по savedAt) — его грузит «Продолжить»
@@ -201,6 +217,7 @@ const MainMenu = {
     closeSavesMenu() {
         const modal = document.getElementById('save-slots-modal');
         if (modal) modal.style.display = 'none';
+        this.updateChaptersBadge();
     },
 
     // --- Админ-инструменты поддержки --------------------------------------
@@ -516,6 +533,7 @@ const MainMenu = {
 
     // Обновление доступности кнопки «Продолжить»
     refreshSaveStatus() {
+        this.updateChaptersBadge();
         const btnContinue = document.getElementById('btn-continue');
         const saveSummary = document.getElementById('save-summary');
         if (!btnContinue || !saveSummary) return;
@@ -712,6 +730,118 @@ const MainMenu = {
     closeSettings() {
         const modal = document.getElementById('menu-settings-modal');
         if (modal) modal.style.display = 'none';
+    },
+
+    chapterText(key, fallback) {
+        if (window.GameLang && typeof window.GameLang.t === 'function') {
+            const val = window.GameLang.t(key);
+            if (val && val !== key) return val;
+        }
+        return fallback;
+    },
+
+    // Прогресс по главам берём из всех слотов (лучший результат), чтобы
+    // ручной сейв из ранней главы не уменьшал число пройденных глав.
+    getChapterProgress() {
+        let ch1 = false, ch2 = false, ch3 = false;
+        const slots = window.SAVE_SLOT_NAMES || ['auto'];
+        slots.forEach(slot => {
+            let rec = null;
+            try { rec = window.readSaveSlot ? window.readSaveSlot(slot) : null; } catch (e) { rec = null; }
+            const d = rec && rec.data;
+            if (!d) return;
+            const done3 = d.act3DesertEndDone === true
+                || (d.act3FinaleDone === true && d.act3CarriageWaiting !== true);
+            const done2 = d.gerardDefeated === true || d.irismondIntroDone === true
+                || !!d.irismondGateResult || !!d.irismondDistrict
+                || d.ballAct1Done === true || d.act2FinaleDone === true || done3;
+            const done1 = d.chapter1Complete === true || d.midlockIntroDone === true || done2;
+            if (done1) ch1 = true;
+            if (done2) ch2 = true;
+            if (done3) ch3 = true;
+        });
+        if (ch3) ch2 = true;
+        if (ch2) ch1 = true;
+        const nums = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+        const titleKeys = ['chapters.ch1Title', 'chapters.ch2Title', 'chapters.ch3Title'];
+        const fallbackTitles = ['Деревня', 'Руины Мидлока', 'Ирисмунд'];
+        const states = [
+            ch1 ? 'done' : 'current',
+            ch2 ? 'done' : (ch1 ? 'current' : 'locked'),
+            ch3 ? 'done' : (ch2 ? 'current' : 'locked'),
+            'locked', 'locked', 'locked'
+        ];
+        const list = nums.map((num, i) => ({
+            num,
+            titleKey: titleKeys[i] || '',
+            fallbackTitle: fallbackTitles[i] || '',
+            state: states[i]
+        }));
+        return { list, done: list.filter(c => c.state === 'done').length, total: list.length };
+    },
+
+    updateChaptersBadge() {
+        const el = document.getElementById('chapters-menu-meta');
+        if (!el) return;
+        const p = this.getChapterProgress();
+        el.textContent = this.chapterText('chapters.progressLabel', 'Пройдено глав')
+            + ': ' + p.done + ' ' + this.chapterText('chapters.of', 'из') + ' ' + p.total;
+    },
+
+    openChapters() {
+        this.updateChaptersBadge();
+        const p = this.getChapterProgress();
+        this.chaptersData = p;
+        this.chaptersIndex = p.done < p.total ? p.done : p.total - 1;
+        const modal = document.getElementById('menu-chapters-modal');
+        if (modal) modal.style.display = 'flex';
+        this.renderChapters();
+    },
+
+    closeChapters() {
+        const modal = document.getElementById('menu-chapters-modal');
+        if (modal) modal.style.display = 'none';
+    },
+
+    stepChapter(dir) {
+        const p = this.chaptersData || this.getChapterProgress();
+        this.chaptersData = p;
+        const n = p.list.length;
+        if (!n) return;
+        const step = dir < 0 ? -1 : 1;
+        this.chaptersIndex = (((this.chaptersIndex || 0) + step) % n + n) % n;
+        this.renderChapters();
+    },
+
+    renderChapters() {
+        const p = this.chaptersData || this.getChapterProgress();
+        this.chaptersData = p;
+        const idx = Math.max(0, Math.min(p.list.length - 1, this.chaptersIndex || 0));
+        this.chaptersIndex = idx;
+        const ch = p.list[idx];
+        if (!ch) return;
+        const t = (k, fb) => this.chapterText(k, fb);
+        const locked = ch.state === 'locked';
+        const label = t('chapters.chapter', 'Глава') + ' ' + ch.num;
+        const title = locked ? '???' : t(ch.titleKey, ch.fallbackTitle);
+        const status = locked ? t('chapters.statusLocked', 'Закрыта')
+            : (ch.state === 'done' ? t('chapters.statusDone', 'Пройдена') : t('chapters.statusCurrent', 'В процессе'));
+        const slot = document.getElementById('chapters-banner-slot');
+        if (slot) {
+            slot.innerHTML = '<div class="chapter-banner chapter-banner--' + ch.state + '">'
+                + '<div class="chapter-diamond"><div class="chapter-diamond-inner">'
+                + '<div class="chapter-num">' + label + '</div>'
+                + '<div class="chapter-title">' + title + '</div>'
+                + '<div class="chapter-status">' + status + '</div>'
+                + '</div></div></div>';
+        }
+        const prog = document.getElementById('chapters-progress');
+        if (prog) {
+            prog.textContent = t('chapters.progressLabel', 'Пройдено глав') + ': '
+                + p.done + ' ' + t('chapters.of', 'из') + ' ' + p.total;
+        }
+        const counter = document.getElementById('chapters-counter');
+        if (counter) counter.textContent = (idx + 1) + ' / ' + p.total;
     },
 
     updateMusicVolume(val) {
