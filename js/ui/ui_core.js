@@ -692,7 +692,9 @@ window.startSpiritHandDialogue = function() {
         setTimeout(() => {
             window.showCustomPrompt("Длань Духа", "", "Произнесите Истинное Имя...", (val) => {
                 let code = val ? val.trim().toLowerCase() : "";
-                if (code === 'dev' || code === 'творец') { 
+                // Тайное слово работает только в dev-среде (localhost / ?dev=1):
+                // на публичном сайте пароль из исходников не открывает инструменты Творца.
+                if (window.__isDevRuntime && (code === 'dev' || code === 'творец')) { 
                     window.isDevModeUnlocked = true;
                     if (typeof isDevModeUnlocked !== 'undefined') isDevModeUnlocked = true;
                     if(typeof saveGame === 'function') saveGame();

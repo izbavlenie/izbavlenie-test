@@ -57,6 +57,9 @@ var playerEquipped = { head: null, body: null, weapon: null, ring: null, amulet:
 var alertCallback = null; 
 var banditDefeated = false;
 var banditKilled = false;
+// Награда за бандита (150 зол. + 10 алмазов + XP) выдана один раз:
+// не даёт F5 на попапе/в диалоге фармить стартовый бой.
+var banditRewardClaimed = false;
 var townHallIntroDone = false; 
 var undeadIntroLost = false; 
 var playerHasLibrarySpell = false; 
@@ -93,6 +96,9 @@ var beastHuntingUnlocked = false;
 var townHallRebuilt = false;       
 // Восстановление деревни: уровни построек (Лесопилка, Каменоломня, Кузница, Лаборатория, Часовня)
 var villageBuildLevels = '0,0,0,0,0';
+// Лимиты деревни на реальный день (сбор/отдых): закрывают фарм ресурсов
+// бесплатным переводом времени. Формат: { day: 'YYYY-M-D', gather: 0, rest: 0 }.
+var villageDailyState = { day: '', gather: 0, rest: 0 };
 
 var weakUndeadKilled = 0; 
 var elitePhaseActive = false; 
@@ -557,6 +563,9 @@ var bartoApproachCount = 0;
 var bartoWithLina = false;
 var bartoHelper = '';
 var bartoAmuletGiven = false;
+// bartoHealingDone — сцена исцеления Барто (и спарринг с Дуррианом на ветке
+// Люциана) уже отработана: защищает от повторной выдачи 15 алмазов/опыта по F5.
+var bartoHealingDone = false;
 var bartoWarned = false;
 var bartoDead = false;
 var bartoCassianPending = false;
@@ -689,12 +698,12 @@ window.syncRuntimeState = function() {
         playerGold, playerDiamonds, playerBankDiamonds, selectedClass, playerAvatar, baseStats,
         shieldProgress, playerInventory, playerEquipped, playerLevel, playerXp, quests, playerTalents,
         battleShards, shardsSpent, arenaShopLimits, lastArenaReset, equippedSpells,
-        banditDefeated, banditKilled, townHallIntroDone, undeadIntroLost, playerHasLibrarySpell,
+        banditDefeated, banditKilled, banditRewardClaimed, townHallIntroDone, undeadIntroLost, playerHasLibrarySpell,
         librarySpellUpgraded, isChangingClass, midlockLocked, authRewardClaimed, isDevModeUnlocked,
         hasCommunicationCrystal, crystalFirstClickDone, elderCrystalCallReceived,
         arenaUnlocked, arenaGhostIntroDone, etherealFlowers, lastFlowerRegenTime, arenaPoints,
         roadsUnlocked, roadsIntroDone, roadsCurrentPeriod, roadsAvailable, activeRoadJourney, roadRewardState,
-        elderInterruptedElite, beastHuntingUnlocked, townHallRebuilt, villageBuildLevels, playerWood, playerStone,
+        elderInterruptedElite, beastHuntingUnlocked, townHallRebuilt, villageBuildLevels, villageDailyState, playerWood, playerStone,
         skinsGivenToElder, magicLevel, magicXp, elitePhaseActive, currentEliteBossIndex,
         weakUndeadKilled, spellLevels, spellBooksRead, playerRighteousness, playerApostasy,
         firstSkinHandled, playerPiercing, equipLevels, unlockedEquip, lastRaidTime,
@@ -753,7 +762,7 @@ window.syncRuntimeState = function() {
         linaNoteRead, linaSignatureTorn, linaAntiHouse,
         koveantIntroDone, koveantSupported, koveantJointAgreed, koveantKeyBought,
         bartoStage, bartoApproachCount, bartoWithLina, bartoHelper,
-        bartoAmuletGiven, bartoWarned, bartoDead, bartoCassianPending,
+        bartoAmuletGiven, bartoHealingDone, bartoWarned, bartoDead, bartoCassianPending,
         durrianStage, durrianSpencerRefused, durrianKoveantAsked, durrianNannyAsked,
         introEpisodeActive, introEpisodeStage, introBarracksLooked, introBarracksTalked,
         introBallChoice, introMagicSchool, introSpellBookGiven, introSpellUpgraded,
@@ -943,7 +952,7 @@ window.resetGameState = function(clearStorage = true) {
     playerInventory = { equip: [], consumables: {} };
     playerEquipped = { head: null, body: null, weapon: null, ring: null, amulet: null, feet: null };
 
-    banditDefeated = false; banditKilled = false; townHallIntroDone = false; undeadIntroLost = false;
+    banditDefeated = false; banditKilled = false; banditRewardClaimed = false; window.banditRewardClaimed = false; townHallIntroDone = false; undeadIntroLost = false;
     playerHasLibrarySpell = false; librarySpellUpgraded = false; isChangingClass = false; midlockLocked = false; authRewardClaimed = false;
 
     isDevModeUnlocked = false;
@@ -961,6 +970,7 @@ window.resetGameState = function(clearStorage = true) {
     roadRewardState = { day: '', counts: {}, repeatPending: false };
     elderInterruptedElite = false; beastHuntingUnlocked = false; townHallRebuilt = false;
     villageBuildLevels = '0,0,0,0,0'; window.villageBuildLevels = '0,0,0,0,0';
+    villageDailyState = { day: '', gather: 0, rest: 0 }; window.villageDailyState = villageDailyState;
     weakUndeadKilled = 0; elitePhaseActive = false; currentEliteBossIndex = 0;
 
     midlockIntroDone = false; midlockSpiritDefeated = false; girlEncounterDone = false;
@@ -1135,9 +1145,9 @@ window.resetGameState = function(clearStorage = true) {
     window.linaKnifeLead = false; window.linaNoteRead = false; window.linaSignatureTorn = false; window.linaAntiHouse = false;
     window.koveantIntroDone = false; window.koveantSupported = false; window.koveantJointAgreed = false; window.koveantKeyBought = false;
     bartoStage = ''; bartoApproachCount = 0; bartoWithLina = false; bartoHelper = '';
-    bartoAmuletGiven = false; bartoWarned = false; bartoDead = false; bartoCassianPending = false;
+    bartoAmuletGiven = false; bartoHealingDone = false; bartoWarned = false; bartoDead = false; bartoCassianPending = false;
     window.bartoStage = ''; window.bartoApproachCount = 0; window.bartoWithLina = false; window.bartoHelper = '';
-    window.bartoAmuletGiven = false; window.bartoWarned = false; window.bartoDead = false; window.bartoCassianPending = false;
+    window.bartoAmuletGiven = false; window.bartoHealingDone = false; window.bartoWarned = false; window.bartoDead = false; window.bartoCassianPending = false;
     durrianStage = ''; durrianSpencerRefused = false; durrianKoveantAsked = false; durrianNannyAsked = false;
     window.durrianStage = ''; window.durrianSpencerRefused = false; window.durrianKoveantAsked = false; window.durrianNannyAsked = false;
     introEpisodeActive = false; introEpisodeStage = ''; introBarracksLooked = false; introBarracksTalked = false;
@@ -1278,6 +1288,38 @@ window.readBackupSlot = function() {
     } catch (e) { return null; }
 };
 
+// Подпись сейва: импорт принимает только файлы, созданные игрой (экспорт).
+// Это клиентская проверка целостности: она закрывает правку JSON в блокноте,
+// но не заменяет серверную защиту от намеренного взлома.
+window.signSaveData = function(saveData) {
+    if (!saveData || typeof saveData !== 'object') return saveData;
+    try {
+        delete saveData._sig;
+        const payload = JSON.stringify(saveData);
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9747b28c;
+        for (let i = 0; i < payload.length; i++) {
+            const c = payload.charCodeAt(i);
+            h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+            h2 ^= (c + i) & 0xffff; h2 = Math.imul(h2 ^ (h2 >>> 13), 0x5bd1e995);
+        }
+        h1 ^= payload.length; h2 ^= payload.length;
+        saveData._sig = (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    } catch (e) {}
+    return saveData;
+};
+
+window.verifySaveData = function(data) {
+    if (!data || typeof data !== 'object' || typeof data._sig !== 'string' || !data._sig) return false;
+    try {
+        const want = data._sig;
+        const clone = {};
+        Object.keys(data).forEach(k => { if (k !== '_sig') clone[k] = data[k]; });
+        window.signSaveData(clone);
+        return clone._sig === want;
+    } catch (e) { return false; }
+};
+
 function saveGame(slot) {
     if (window.__gameSessionActive !== true) return;
     // До завершения первой загрузки сейв запрещён: дефолтное состояние
@@ -1304,14 +1346,14 @@ function saveGame(slot) {
             battleShards, shardsSpent, arenaShopLimits, lastArenaReset, equippedSpells,
             arenaTomes: window.arenaTomes || {},
             
-            banditDefeated, banditKilled, townHallIntroDone, undeadIntroLost, playerHasLibrarySpell, librarySpellUpgraded, isChangingClass, midlockLocked, authRewardClaimed,
+            banditDefeated, banditKilled, banditRewardClaimed, townHallIntroDone, undeadIntroLost, playerHasLibrarySpell, librarySpellUpgraded, isChangingClass, midlockLocked, authRewardClaimed,
             isDevModeUnlocked,
             hasCommunicationCrystal, crystalFirstClickDone, elderCrystalCallReceived,
             
             arenaUnlocked, arenaGhostIntroDone, etherealFlowers, lastFlowerRegenTime, arenaPoints,
             roadsUnlocked, roadsIntroDone, roadsCurrentPeriod, roadsAvailable, activeRoadJourney, roadRewardState,
             
-            elderInterruptedElite, beastHuntingUnlocked, townHallRebuilt, villageBuildLevels, playerWood, playerStone, skinsGivenToElder,
+            elderInterruptedElite, beastHuntingUnlocked, townHallRebuilt, villageBuildLevels, villageDailyState, playerWood, playerStone, skinsGivenToElder,
             magicLevel, magicXp, elitePhaseActive, currentEliteBossIndex, weakUndeadKilled, spellLevels, spellBooksRead,
             playerRighteousness, playerApostasy, firstSkinHandled, playerPiercing,
             equipLevels, unlockedEquip, lastRaidTime, unlockedAtlasIds, atlasSeenIds,
@@ -1372,7 +1414,7 @@ function saveGame(slot) {
             linaNoteRead, linaSignatureTorn, linaAntiHouse,
             koveantIntroDone, koveantSupported, koveantJointAgreed, koveantKeyBought,
             bartoStage, bartoApproachCount, bartoWithLina, bartoHelper,
-            bartoAmuletGiven, bartoWarned, bartoDead, bartoCassianPending,
+            bartoAmuletGiven, bartoHealingDone, bartoWarned, bartoDead, bartoCassianPending,
             durrianStage, durrianSpencerRefused, durrianKoveantAsked, durrianNannyAsked,
             introEpisodeActive, introEpisodeStage, introBarracksLooked, introBarracksTalked,
             introBallChoice, introMagicSchool, introSpellBookGiven, introSpellUpgraded,
@@ -1385,6 +1427,7 @@ function saveGame(slot) {
             cutsceneCheckpoint: window.activeCutscene ? { name: window.activeCutscene, index: window.currentIndex || 0 } : null
         };
         
+        if (typeof window.signSaveData === 'function') window.signSaveData(saveData);
         const _slot = slot || 'auto';
         // Первая запись автослота за сессию: предыдущее состояние уходит в .bak.1
         // (старые копии сдвигаются в .bak.2), чтобы откатить можно было дважды.
@@ -1499,7 +1542,8 @@ async function loadGame(slot) {
             while (equippedSpells.length < 3) equippedSpells.push(null);
             window.equippedSpells = equippedSpells;
 
-            isDevModeUnlocked = data.isDevModeUnlocked || false;
+            // Прод-чистка: dev-режим не восстанавливается на публичном сайте даже из старого сейва.
+            isDevModeUnlocked = (data.isDevModeUnlocked === true) && !!window.__isDevRuntime;
             window.isDevModeUnlocked = isDevModeUnlocked;
 
             hasCommunicationCrystal = data.hasCommunicationCrystal || false;
@@ -1535,6 +1579,15 @@ async function loadGame(slot) {
                 ? Object.assign({ day: '', counts: {}, repeatPending: false }, __roadReward, { counts: (__roadReward.counts && typeof __roadReward.counts === 'object') ? __roadReward.counts : {} })
                 : { day: '', counts: {}, repeatPending: false };
             if (!roadRewardState.counts) roadRewardState.counts = {};
+            const __villageDaily = data.villageDailyState;
+            villageDailyState = (__villageDaily && typeof __villageDaily === 'object' && !Array.isArray(__villageDaily))
+                ? {
+                    day: (typeof __villageDaily.day === 'string') ? __villageDaily.day : '',
+                    gather: Math.max(0, Math.floor(window.safeNumber(__villageDaily.gather, 0))),
+                    rest: Math.max(0, Math.floor(window.safeNumber(__villageDaily.rest, 0)))
+                }
+                : { day: '', gather: 0, rest: 0 };
+            window.villageDailyState = villageDailyState;
             
             playerWood = window.safeNumber(data.playerWood, 0);
             playerStone = window.safeNumber(data.playerStone, 0);
@@ -1573,6 +1626,8 @@ async function loadGame(slot) {
 
             banditDefeated = data.banditDefeated || false;
             banditKilled = data.banditKilled || false;
+            banditRewardClaimed = data.banditRewardClaimed === true;
+            window.banditRewardClaimed = banditRewardClaimed;
             townHallIntroDone = data.townHallIntroDone || false;
             undeadIntroLost = data.undeadIntroLost || false;
             playerHasLibrarySpell = data.playerHasLibrarySpell || false;
@@ -1978,6 +2033,8 @@ async function loadGame(slot) {
             window.bartoHelper = bartoHelper;
             bartoAmuletGiven = data.bartoAmuletGiven === true;
             window.bartoAmuletGiven = bartoAmuletGiven;
+            bartoHealingDone = data.bartoHealingDone === true;
+            window.bartoHealingDone = bartoHealingDone;
             bartoWarned = data.bartoWarned === true;
             window.bartoWarned = bartoWarned;
             bartoDead = data.bartoDead === true;

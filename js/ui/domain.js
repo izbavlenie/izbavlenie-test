@@ -113,6 +113,30 @@ window.villageForgeGold = function (amount) {
     return Math.floor(amount * (1 + lvl * 0.1));
 };
 
+// Лимиты деревни на реальный день: сбор и отдых раньше можно было крутить
+// бесконечно (в т.ч. бесплатным переводом времени). День — по локальной дате,
+// как у наград дорог и ежедневных заданий.
+const VILLAGE_GATHER_DAILY_LIMIT = 3;
+const VILLAGE_REST_DAILY_LIMIT = 1;
+
+function villageDayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+window.villageDailyStateForToday = function () {
+    const today = villageDayKey();
+    let st = (typeof villageDailyState !== 'undefined' && villageDailyState && typeof villageDailyState === 'object')
+        ? villageDailyState : null;
+    if (!st) st = { day: '', gather: 0, rest: 0 };
+    if (st.day !== today) { st.day = today; st.gather = 0; st.rest = 0; }
+    st.gather = Math.max(0, Math.floor(Number(st.gather) || 0));
+    st.rest = Math.max(0, Math.floor(Number(st.rest) || 0));
+    if (typeof villageDailyState !== 'undefined') villageDailyState = st;
+    window.villageDailyState = st;
+    return st;
+};
+
 window.villageUpgrade = function (idx) {
     const i = Number(idx);
     if (i < 0 || i > 4) return;
@@ -145,6 +169,12 @@ window.villageGather = function () {
         showLootAlert('Домен живёт по времени Ирисмунда: сбор и отдых откроются в главе 3.');
         return;
     }
+    const st = window.villageDailyStateForToday();
+    if (st.gather >= VILLAGE_GATHER_DAILY_LIMIT) {
+        showLootAlert(`<b>Сбор на сегодня закончен</b><br><small>Хлам разобран ${VILLAGE_GATHER_DAILY_LIMIT} раза за день. Возвращайтесь завтра — или добудьте ресурсы охотой и обменом у старосты.</small>`);
+        return;
+    }
+    st.gather++;
     const l = window.villageLevels();
     const wood = 5 + l[0];
     const stone = 3 + l[1];
@@ -165,6 +195,12 @@ window.villageRest = function () {
         showLootAlert('Сначала постройте Лабораторию (Ур. 1).');
         return;
     }
+    const st = window.villageDailyStateForToday();
+    if (st.rest >= VILLAGE_REST_DAILY_LIMIT) {
+        showLootAlert('<b>Лаборатория отдыхает</b><br><small>Бесплатное зелье уже выдано сегодня. Возвращайтесь завтра.</small>');
+        return;
+    }
+    st.rest++;
     const inv = (typeof playerInventory !== 'undefined') ? playerInventory : window.playerInventory;
     inv.consumables = inv.consumables || {};
     inv.consumables['potion_mid_heal'] = (inv.consumables['potion_mid_heal'] || 0) + 1;

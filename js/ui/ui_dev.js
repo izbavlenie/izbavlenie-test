@@ -3,6 +3,7 @@
 // На опубликованном сайте пароль открывает панель, но функций прыжков нет —
 // подгружаем их по требованию, чтобы «ПЕЧАТЬ СНЯТА» действительно работала везде.
 window.__ensureDevJumps = function() {
+    if (!window.__isDevRuntime) return;
     if (typeof window.forceUnlockNecroDev === 'function') return;
     if (window.__devJumpsLoading) return;
     window.__devJumpsLoading = true;
@@ -16,13 +17,15 @@ window.__ensureDevJumps = function() {
 window.updateDevUI = function() {
     let container = document.getElementById('dev-tools-container');
     if (container) {
-        let isDev = typeof window.isDevModeUnlocked !== 'undefined' ? window.isDevModeUnlocked : (typeof isDevModeUnlocked !== 'undefined' ? isDevModeUnlocked : false);
+        // На публичном сайте (не dev-среда) панель не показываем даже из старого сейва.
+        let isDev = !!window.__isDevRuntime && (typeof window.isDevModeUnlocked !== 'undefined' ? window.isDevModeUnlocked : (typeof isDevModeUnlocked !== 'undefined' ? isDevModeUnlocked : false));
         if (isDev) window.__ensureDevJumps();
         container.style.display = isDev ? 'block' : 'none';
     }
 };
 
 window.devSetGold = function() {
+    if (!window.__isDevRuntime) return;
     let current = typeof window.playerGold !== 'undefined' ? window.playerGold : (typeof playerGold !== 'undefined' ? playerGold : 0);
     window.showCustomPrompt("Выдача золота", current, "Введите точную сумму или (или +N / −N)", (val) => {
         if (val === null || val === undefined) return;
@@ -50,6 +53,7 @@ window.devSetGold = function() {
 };
 
 window.devSetDiamonds = function() {
+    if (!window.__isDevRuntime) return;
     let current = typeof window.playerDiamonds !== 'undefined' ? window.playerDiamonds : (typeof playerDiamonds !== 'undefined' ? playerDiamonds : 0);
     window.showCustomPrompt("Выдача алмазов", current, "Введите точную сумму или (или +N / −N)", (val) => {
         if (val === null || val === undefined) return;
@@ -77,6 +81,7 @@ window.devSetDiamonds = function() {
 };
 
 window.devSetShards = function() {
+    if (!window.__isDevRuntime) return;
     let current = typeof window.battleShards !== 'undefined' ? window.battleShards : (typeof battleShards !== 'undefined' ? battleShards : 0);
     window.showCustomPrompt("Осколки битвы (Арена)", current, "Введите точную сумму или (или +N / −N)", (val) => {
         if (val === null || val === undefined) return;
@@ -109,6 +114,7 @@ window.devSetShards = function() {
 };
 
 window.devSetLevel = function() {
+    if (!window.__isDevRuntime) return;
     let current = typeof window.playerLevel !== 'undefined' ? window.playerLevel : (typeof playerLevel !== 'undefined' ? playerLevel : 1);
     window.showCustomPrompt("Уровень героя", current, "Укажите желаемый уровень персонажа (от 1 до 100)", (val) => {
         if (val === null || val === undefined) return;

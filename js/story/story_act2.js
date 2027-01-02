@@ -483,8 +483,10 @@
             }
             window.castleDaysWorked = (window.castleDaysWorked || 0) + 1;
             if (typeof castleDaysWorked !== 'undefined') castleDaysWorked = window.castleDaysWorked;
-            let wage = 35;
-            if (typeof window.playerGold === 'number') window.playerGold += wage;
+            // Не больше 15 оплачиваемых смен (срок контракта): закрывает бесконечную
+            // зарплату через бесплатный перевод времени в меню персонажа.
+            let wage = (window.castleDaysWorked <= 15) ? 35 : 0;
+            if (wage > 0 && typeof window.playerGold === 'number') window.playerGold += wage;
             if (typeof window.ch3AdvanceTime === 'function') window.ch3AdvanceTime(2, { silent: true }); // утро → вечер
             beSave();
             if (!window.castleCastoriaWaterDone) {
@@ -494,7 +496,9 @@
             } else {
                 if (typeof updateMainCards === 'function') updateMainCards();
                 if (typeof showLootAlert === 'function') {
-                    showLootAlert(`<b>День отработан</b><br><small>+${wage} золота от конторы Блэксвита. Стройка подвинулась — и ты вместе с ней.</small>`);
+                    showLootAlert(wage > 0
+                        ? `<b>День отработан</b><br><small>+${wage} золота от конторы Блэксвита. Стройка подвинулась — и ты вместе с ней.</small>`
+                        : `<b>День отработан</b><br><small>Все 15 оплачиваемых смен контракта уже отработаны — дальше работаешь за кров и стол.</small>`);
                 }
             }
         } catch (e) { console.error('castleDoWorkDay:', e); }
@@ -1701,15 +1705,18 @@
             beBtn(firstDay ? 'Свести планы к вечеру' : 'Закончить день', () => {
                 window.castleArchDaysWorked = (window.castleArchDaysWorked || 0) + 1;
                 if (typeof castleArchDaysWorked !== 'undefined') castleArchDaysWorked = window.castleArchDaysWorked;
-                let wage = 50;
-                if (typeof window.playerGold === 'number') window.playerGold += wage;
+                // Как и у каменщика: жалованье только за 15 смен контракта.
+                let wage = (window.castleArchDaysWorked <= 15) ? 50 : 0;
+                if (wage > 0 && typeof window.playerGold === 'number') window.playerGold += wage;
                 if (typeof window.ch3AdvanceTime === 'function') window.ch3AdvanceTime(2, { silent: true }); // утро → вечер
                 beSave();
                 if (typeof updateMainCards === 'function') updateMainCards();
                 if (typeof showLootAlert === 'function') {
-                    showLootAlert(firstDay
-                        ? `<b>Первый день зодчего</b><br><small>+${wage} золота жалованья от барона. В замок взяли мастера из ниоткуда — слухи уже ходят по лесам быстрее вас.</small>`
-                        : `<b>День зодчего отработан</b><br><small>+${wage} золота жалованья от барона. Планы подросли.</small>`);
+                    showLootAlert(wage > 0
+                        ? (firstDay
+                            ? `<b>Первый день зодчего</b><br><small>+${wage} золота жалованья от барона. В замок взяли мастера из ниоткуда — слухи уже ходят по лесам быстрее вас.</small>`
+                            : `<b>День зодчего отработан</b><br><small>+${wage} золота жалованья от барона. Планы подросли.</small>`)
+                        : `<b>День зодчего отработан</b><br><small>Жалованье по контракту (15 смен) уже получено — дальше работаешь за кров и стол.</small>`);
                 }
                 beClose();
             });

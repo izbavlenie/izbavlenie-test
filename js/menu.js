@@ -443,7 +443,12 @@ const MainMenu = {
         const rec = window.readSaveSlot(slot || 'auto');
         if (!rec || !rec.data) return;
         try {
-            const blob = new Blob([JSON.stringify(rec.data)], { type: 'application/json' });
+            // Подписываем копию при экспорте: старые сейвы без подписи тоже можно
+            // будет импортировать обратно, а правка JSON в блокноте — уже нет.
+            let exported = rec.data;
+            try { exported = JSON.parse(JSON.stringify(rec.data)); } catch (eClone) { exported = rec.data; }
+            if (typeof window.signSaveData === 'function' && exported && typeof exported === 'object') window.signSaveData(exported);
+            const blob = new Blob([JSON.stringify(exported)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             const name = String(rec.data.playerName || 'save').replace(/[^\w\-]+/g, '_');
@@ -461,7 +466,12 @@ const MainMenu = {
         const slots = {};
         (window.SAVE_SLOT_NAMES || ['auto']).forEach(slot => {
             const rec = window.readSaveSlot(slot);
-            if (rec && rec.data) slots[slot] = rec.data;
+            if (rec && rec.data) {
+                let copy = rec.data;
+                try { copy = JSON.parse(JSON.stringify(rec.data)); } catch (eClone) { copy = rec.data; }
+                if (typeof window.signSaveData === 'function' && copy && typeof copy === 'object') window.signSaveData(copy);
+                slots[slot] = copy;
+            }
         });
         if (!Object.keys(slots).length) return;
         try {
@@ -493,6 +503,11 @@ const MainMenu = {
                 if (data && data.slots && typeof data.slots === 'object') {
                     const entries = (window.SAVE_SLOT_NAMES || []).filter(s => data.slots[s] && data.slots[s].isSetupComplete === true);
                     if (!entries.length) throw new Error('empty archive');
+                    const verified = entries.every(slot => typeof window.verifySaveData === 'function' && window.verifySaveData(data.slots[slot]));
+                    if (!verified) {
+                        window.alert(this.tr('Сейв не прошёл проверку целостности: файл изменён или создан старой версией игры.'));
+                        return;
+                    }
                     if (!window.confirm(this.tr('Импортировать слотов из архива: ') + entries.length + '?')) return;
                     entries.forEach(slot => {
                         if (window.readSaveSlot(slot) && !window.confirm(this.tr('Слот занят, перезаписать?') + ' (' + slot + ')')) return;
@@ -503,6 +518,10 @@ const MainMenu = {
                     return;
                 }
                 if (!data || data.isSetupComplete !== true) throw new Error('not a save');
+                if (typeof window.verifySaveData !== 'function' || !window.verifySaveData(data)) {
+                    window.alert(this.tr('Сейв не прошёл проверку целостности: файл изменён или создан старой версией игры.'));
+                    return;
+                }
                 let slot = (window.SAVE_SLOT_NAMES || []).find(s => s !== 'auto' && !window.readSaveSlot(s));
                 if (!slot) {
                     if (!window.confirm(this.tr('Все ручные слоты заняты. Перезаписать слот 1?'))) return;

@@ -396,9 +396,8 @@
                 if (playerDown) {
                     window.showDurrianSparringResult(false);
                 } else if (enemyDown) {
-                    let xp = (typeof window.calculateXpReward === 'function') ? window.calculateXpReward(bs.enemyMaxHp || DURRIAN_HP) : 80;
-                    if (typeof window.gainXp === 'function') window.gainXp(xp);
-                    if (typeof window.updateResourceUI === 'function') window.updateResourceUI();
+                    // Награда (15 алмазов + XP) выдаётся один раз в showDurrianSparringStep2,
+                    // чтобы F5 на результате не позволял получать её повторно.
                     window.showDurrianSparringResult(true);
                 }
             }, 1100);
@@ -421,16 +420,29 @@
         } catch (e) { console.error('showDurrianSparringResult:', e); }
     };
 
-    // Шаг 2: вмешательство Льюиса + награда судьи
+    // Шаг 2: вмешательство Льюиса + награда судьи.
+    // Исцеление Барто и спарринг — ОДИН раз на сохранение (bartoHealingDone):
+    // награда и флаг пишутся вместе до перехода к амулету, поэтому F5 на этом
+    // шаге больше не запускает спарринг заново (раньше давал +15 алмазов и XP).
     window.showDurrianSparringStep2 = function () {
         try {
             bdClear();
-            if (window.__bartoSparringWon) {
+            const firstHealingOutcome = !window.bartoHealingDone;
+            if (firstHealingOutcome) {
+                window.bartoHealingDone = true;
+                if (typeof bartoHealingDone !== 'undefined') bartoHealingDone = true;
+            }
+            if (window.__bartoSparringWon && firstHealingOutcome) {
                 if (typeof playerDiamonds !== 'undefined') playerDiamonds += JUDGE_DIAMONDS; else window.playerDiamonds = (window.playerDiamonds || 0) + JUDGE_DIAMONDS;
+                let xp = (typeof window.calculateXpReward === 'function') ? window.calculateXpReward(DURRIAN_HP) : 80;
+                if (typeof window.gainXp === 'function') window.gainXp(xp);
                 if (typeof updateResourceUI === 'function') updateResourceUI();
                 bdSave();
                 bdSay('icons/sect_lewis.png', '', '#d4af37', 'Льюис', '(Смеётся, потирая руки.) Ха! Вот это я понимаю — судейство с привкусом. Держи, Избавитель: ' + JUDGE_DIAMONDS + ' алмазов. Подарок от судьи. И от зрителей.');
+            } else if (window.__bartoSparringWon) {
+                bdSay('icons/sect_lewis.png', '', '#d4af37', 'Льюис', '(Смеётся, потирая руки.) Ха! Вот это я понимаю — судейство с привкусом. Держи, Избавитель: ' + JUDGE_DIAMONDS + ' алмазов. Подарок от судьи. И от зрителей.');
             } else {
+                if (firstHealingOutcome) bdSave();
                 bdSay('icons/sect_lewis.png', '', '#d4af37', 'Льюис', '(Встаёт между Дуррианом и Люцианом, упирая палку в пол.) ДОВОЛЬНО. Дурриан, сядь. Люциан — прости его: он не со зла, он с непривычки к чужим словам. Избавитель — ты дрался за гостя и проиграл честно. Тут это дорогого стоит.');
             }
             bdBtn('...', () => window.showBartoReward(1));
@@ -681,6 +693,15 @@
             try {
                 if (window.bartoStage === 'helper' && window.bartoHelper && !window.bartoDead &&
                     !(typeof battleState !== 'undefined' && battleState && battleState.active)) {
+                    if (window.bartoHealingDone) {
+                        // Исцеление уже отработано, а награда-амулет ещё не выбрана
+                        // (F5 между сценой и выбором): возвращаем сразу к амулету.
+                        if (!window.bartoAmuletGiven && bdBegin()) {
+                            bdBg("rgba(0, 0, 0, 0.9)");
+                            window.showBartoReward(1);
+                        }
+                        return;
+                    }
                     window.showBartoHealing();
                     return;
                 }

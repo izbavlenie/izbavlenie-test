@@ -612,11 +612,22 @@ window.checkBattleEnd = function() {
             setTimeout(() => {
                 if (window.battleState.enemyType === 'bandit') {
                     let xpReward = window.calculateXpReward(window.battleState.enemyMaxHp);
-                    if (typeof playerGold !== 'undefined') playerGold += 150; else window.playerGold += 150;
-                    if (typeof playerDiamonds !== 'undefined') playerDiamonds += 10; else window.playerDiamonds += 10;
-                    _xp(xpReward);
+                    // Награда за бандита — один раз на сейв. banditDefeated здесь не трогаем:
+                    // он ставится только в submitName → unlockVillagePath после диалога/имени,
+                    // чтобы F5 на попапе не ломал пролог. Повторный бой (F5) даёт 0 награды.
+                    const alreadyClaimed = window.banditRewardClaimed === true;
+                    if (!alreadyClaimed) {
+                        window.banditRewardClaimed = true;
+                        if (typeof banditRewardClaimed !== 'undefined') banditRewardClaimed = true;
+                        if (typeof playerGold !== 'undefined') playerGold += 150; else window.playerGold += 150;
+                        if (typeof playerDiamonds !== 'undefined') playerDiamonds += 10; else window.playerDiamonds += 10;
+                        _xp(xpReward);
+                    }
                     _resUI(); _save();
-                    _alert(`<b>ВЫ ПОБЕДИЛИ!</b><br>Награда:<br>150 <img src="icons/gold.png" style="width: 1.2em; height: 1.2em; vertical-align: middle;"><br>10 <img src="icons/diamond.png" style="width: 1.2em; height: 1.2em; vertical-align: middle;"><br>${xpReward} Опыта`, () => { 
+                    const banditLootHtml = alreadyClaimed
+                        ? '<br><small>Награда за эту победу уже получена ранее.</small>'
+                        : `<br>Награда:<br>150 <img src="icons/gold.png" style="width: 1.2em; height: 1.2em; vertical-align: middle;"><br>10 <img src="icons/diamond.png" style="width: 1.2em; height: 1.2em; vertical-align: middle;"><br>${xpReward} Опыта`;
+                    _alert(`<b>ВЫ ПОБЕДИЛИ!</b>${banditLootHtml}`, () => { 
                         let bLog = document.getElementById('battle-log'); if(bLog) bLog.innerHTML = ''; 
                         if (typeof window.openSubTab === 'function') window.openSubTab('tab-main'); 
                         if (typeof startDialogue === 'function') startDialogue(); 
