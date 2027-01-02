@@ -96,7 +96,8 @@ window.onload = async () => {
 
     // onload может сработать уже после того, как игрок нажал «Новая игра»
     // (на холодном старте ассеты грузятся долго): не возвращаем меню поверх пролога.
-    const menuDismissed = !!(window.MainMenu && window.MainMenu.menuDismissedByAction);
+    const menuApi = (typeof MainMenu !== 'undefined') ? MainMenu : window.MainMenu;
+    const menuDismissed = !!(menuApi && menuApi.menuDismissedByAction);
     if (!saved && !menuDismissed) {
         let menuC = document.getElementById('main-menu-screen');
         if (menuC) {

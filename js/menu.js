@@ -13,6 +13,7 @@ function introEpisodeLocked() {
 const MainMenu = {
     SETTINGS_KEY: 'game_audio_settings',
     menuDismissedByAction: false,
+    SHOW_LOCKED_CHAPTER_TITLES: false,
     chaptersIndex: 0,
     chaptersData: null,
 
@@ -740,52 +741,51 @@ const MainMenu = {
         return fallback;
     },
 
-    // Прогресс по главам берём из всех слотов (лучший результат), чтобы
-    // ручной сейв из ранней главы не уменьшал число пройденных глав.
+    // Прогресс по главам текущего прохождения (меню персонажа — in-game,
+    // поэтому читаем актуальные флаги, а не слоты сохранений).
     getChapterProgress() {
-        let ch1 = false, ch2 = false, ch3 = false;
-        const slots = window.SAVE_SLOT_NAMES || ['auto'];
-        slots.forEach(slot => {
-            let rec = null;
-            try { rec = window.readSaveSlot ? window.readSaveSlot(slot) : null; } catch (e) { rec = null; }
-            const d = rec && rec.data;
-            if (!d) return;
-            const done3 = d.act3DesertEndDone === true
-                || (d.act3FinaleDone === true && d.act3CarriageWaiting !== true);
-            const done2 = d.gerardDefeated === true || d.irismondIntroDone === true
-                || !!d.irismondGateResult || !!d.irismondDistrict
-                || d.ballAct1Done === true || d.act2FinaleDone === true || done3;
-            const done1 = d.chapter1Complete === true || d.midlockIntroDone === true || done2;
-            if (done1) ch1 = true;
-            if (done2) ch2 = true;
-            if (done3) ch3 = true;
-        });
-        if (ch3) ch2 = true;
-        if (ch2) ch1 = true;
-        const nums = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-        const titleKeys = ['chapters.ch1Title', 'chapters.ch2Title', 'chapters.ch3Title'];
-        const fallbackTitles = ['Деревня', 'Руины Мидлока', 'Ирисмунд'];
-        const states = [
-            ch1 ? 'done' : 'current',
-            ch2 ? 'done' : (ch1 ? 'current' : 'locked'),
-            ch3 ? 'done' : (ch2 ? 'current' : 'locked'),
-            'locked', 'locked', 'locked'
+        const w = window;
+        const ch3 = w.act3FinaleDone === true || w.act3DesertEndDone === true;
+        const ch2 = w.gerardDefeated === true || w.irismondIntroDone === true
+            || !!w.irismondGateResult || !!w.irismondDistrict
+            || w.ballAct1Done === true || w.act2FinaleDone === true || ch3;
+        const ch1 = w.chapter1Complete === true || w.midlockIntroDone === true || ch2;
+        // Главы 4–11 (начиная с Мглистой пустыни) — будущий контент,
+        // поэтому «пройденными» сейчас могут быть только первые три.
+        const completed = [ch1, ch2, ch3].filter(Boolean).length;
+        const nums = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+        const fallbackTitles = [
+            'Начало',
+            'Руины призраков',
+            'Город интриг и света',
+            'Мглистая пустыня',
+            'Грохочущий город',
+            'Подземелья отчаяния',
+            'Монастырь Бланк-Ваам',
+            'Храм Возвращения',
+            'Трущобы столицы',
+            'Королевские угодья',
+            'Вершина'
         ];
-        const list = nums.map((num, i) => ({
-            num,
-            titleKey: titleKeys[i] || '',
-            fallbackTitle: fallbackTitles[i] || '',
-            state: states[i]
-        }));
-        return { list, done: list.filter(c => c.state === 'done').length, total: list.length };
+        const list = nums.map((num, i) => {
+            let state = 'locked';
+            if (i < completed) state = 'done';
+            else if (i === completed) state = 'current';
+            return {
+                num,
+                titleKey: 'chapters.ch' + (i + 1) + 'Title',
+                fallbackTitle: fallbackTitles[i],
+                state
+            };
+        });
+        return { list, done: completed, total: list.length };
     },
 
     updateChaptersBadge() {
         const el = document.getElementById('chapters-menu-meta');
         if (!el) return;
         const p = this.getChapterProgress();
-        el.textContent = this.chapterText('chapters.progressLabel', 'Пройдено глав')
-            + ': ' + p.done + ' ' + this.chapterText('chapters.of', 'из') + ' ' + p.total;
+        el.textContent = p.done + ' / ' + p.total;
     },
 
     openChapters() {
@@ -823,7 +823,8 @@ const MainMenu = {
         const t = (k, fb) => this.chapterText(k, fb);
         const locked = ch.state === 'locked';
         const label = t('chapters.chapter', 'Глава') + ' ' + ch.num;
-        const title = locked ? '???' : t(ch.titleKey, ch.fallbackTitle);
+        const hideTitle = locked && !this.SHOW_LOCKED_CHAPTER_TITLES;
+        const title = hideTitle ? '???' : t(ch.titleKey, ch.fallbackTitle);
         const status = locked ? t('chapters.statusLocked', 'Закрыта')
             : (ch.state === 'done' ? t('chapters.statusDone', 'Пройдена') : t('chapters.statusCurrent', 'В процессе'));
         const slot = document.getElementById('chapters-banner-slot');

@@ -156,6 +156,7 @@ window.openSubTab = function(tabId) {
 
     // Вводный эпизод «Сон»: вкладка «Персонаж» показывает урезанную версию.
     if (tabId === 'tab-character' && typeof window.updateIntroCharacterTab === 'function') window.updateIntroCharacterTab();
+    if (tabId === 'tab-character' && typeof MainMenu !== 'undefined' && typeof MainMenu.updateChaptersBadge === 'function') MainMenu.updateChaptersBadge();
 };
 
 window.openEquipment = function() {
